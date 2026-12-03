@@ -1,0 +1,108 @@
+// Keyboard-first command palette for fast navigation and common actions.
+class CommandCenter {
+  constructor() {
+    this.dialog = document.getElementById("command-dialog");
+    this.input = document.getElementById("command-search");
+    this.list = document.getElementById("command-results");
+    this.commands = [
+      { label: "نظرة عامة", detail: "العودة إلى بداية اللوحة", keywords: "home overview", target: "#overview", type: "section" },
+      { label: "الساعة العالمية", detail: "مقارنة الوقت حول العالم", keywords: "time clock zones", target: "#world-clock", type: "section" },
+      { label: "الطقس والتوقعات", detail: "افتح حالة الطقس", keywords: "weather forecast", target: "#weather", type: "section" },
+      { label: "الخريطة التفاعلية", detail: "استكشف الأماكن والمواقع", keywords: "map places location", target: "#map-section", type: "section" },
+      { label: "محول العملات", detail: "تحويل بين العملات", keywords: "currency money exchange", target: "#currency", type: "section" },
+      { label: "أخبار العالم", detail: "ابحث في الأخبار", keywords: "news world", target: "#world-news", type: "section" },
+      { label: "التقويم والعطلات", detail: "العطلات الرسمية", keywords: "calendar holidays", target: "#calendar", type: "section" },
+      { label: "أدوات التاريخ", detail: "حساب الأيام والتواريخ", keywords: "date days", target: "#date-tools", type: "section" },
+      { label: "مركز الإنتاجية", detail: "المهام والملاحظات والتركيز", keywords: "tasks notes focus productivity", target: "#productivity", type: "section" },
+      { label: "بدء جلسة تركيز", detail: "ابدأ مؤقت Pomodoro لمدة 25 دقيقة", keywords: "focus pomodoro timer", target: "#focus-start", type: "action" },
+      { label: "تحديث جميع البيانات", detail: "الطقس والعملات والأخبار والعطلات", keywords: "refresh sync update", target: "#refresh-button", type: "action" },
+      { label: "تبديل المظهر", detail: "التبديل بين الوضع الفاتح والداكن", keywords: "theme dark light appearance", target: "#theme-toggle", type: "action" },
+      { label: "تخصيص لوحة التحكم", detail: "إظهار الأقسام أو إخفاؤها", keywords: "customize layout settings", target: "#open-customizer", type: "action" }
+    ];
+    this.activeIndex = 0;
+  }
+
+  render(query = "") {
+    const normalized = query.trim().toLocaleLowerCase("ar");
+    const matches = this.commands.filter(command =>
+      (command.label + " " + command.detail + " " + command.keywords).toLocaleLowerCase("ar").includes(normalized)
+    );
+    this.activeIndex = 0;
+    this.list.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement("li");
+      empty.className = "command-empty";
+      empty.textContent = "لا توجد أوامر مطابقة. جرّب كلمة أخرى.";
+      this.list.append(empty);
+      return;
+    }
+    matches.forEach((command, index) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "command-item";
+      button.dataset.commandIndex = String(index);
+      const copy = document.createElement("span");
+      copy.className = "command-copy";
+      const title = document.createElement("strong");
+      title.textContent = command.label;
+      const detail = document.createElement("small");
+      detail.textContent = command.detail;
+      copy.append(title, detail);
+      const hint = document.createElement("span");
+      hint.className = "command-hint";
+      hint.textContent = command.type === "section" ? "انتقال ↵" : "تنفيذ ↵";
+      button.append(copy, hint);
+      button.addEventListener("click", () => this.execute(command));
+      item.append(button);
+      this.list.append(item);
+    });
+  }
+
+  execute(command) {
+    this.dialog.close();
+    const target = document.querySelector(command.target);
+    if (!target) return;
+    if (command.type === "section") target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else target.click();
+  }
+
+  open() {
+    if (this.dialog.open) return;
+    this.dialog.showModal();
+    this.input.value = "";
+    this.render();
+    this.input.focus();
+  }
+
+  init() {
+    document.getElementById("open-command-center").addEventListener("click", () => this.open());
+    this.input.addEventListener("input", () => this.render(this.input.value));
+    this.input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const first = this.commands.filter(command =>
+          (command.label + " " + command.detail + " " + command.keywords).toLocaleLowerCase("ar")
+            .includes(this.input.value.trim().toLocaleLowerCase("ar"))
+        )[0];
+        if (first) this.execute(first);
+      }
+    });
+    this.dialog.addEventListener("click", event => {
+      if (event.target === this.dialog) this.dialog.close();
+    });
+    document.addEventListener("keydown", event => {
+      const typing = event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName));
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        this.open();
+      } else if (event.key === "/" && !typing && !this.dialog.open) {
+        event.preventDefault();
+        this.open();
+      }
+    });
+  }
+}
+
+const commandCenter = new CommandCenter();
