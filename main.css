@@ -263,3 +263,28 @@ button,input,select,textarea{max-width:100%}
   .nav-link,.task-filter,.task-delete,.favorite-select,.favorite-remove,.utility-button,.install-button,.customize-button{touch-action:manipulation}
   button{min-height:36px}
 }
+
+
+/* Command center: keyboard-first navigation and action launcher */
+.command-launcher{height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 10px;display:flex;align-items:center;gap:7px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.command-launcher:hover{border-color:var(--primary);color:var(--primary)}
+.command-launcher kbd,.command-heading kbd,.command-footer kbd{font:10px/1.5 Arial,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 5px;color:var(--muted);background:var(--bg)}
+.command-dialog{width:min(580px,calc(100vw - 28px));max-height:min(680px,calc(100vh - 40px));padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 28px 90px #10182755;overflow:hidden}
+.command-dialog::backdrop{background:#10182799;backdrop-filter:blur(5px)}
+.command-panel{padding:20px}
+.command-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.command-heading .eyebrow{margin:0 0 3px;color:var(--primary)}
+.command-heading h2{font-size:18px;margin:0}
+.command-search{width:100%;height:48px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);padding:0 14px;font:inherit;font-size:13px;outline:none}
+.command-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px #7568e91a}
+.command-results{list-style:none;padding:0;margin:12px 0;max-height: min(390px,52vh);overflow:auto;display:grid;gap:5px}
+.command-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);padding:11px 12px;font:inherit;cursor:pointer}
+.command-item:hover,.command-item:focus-visible{outline:none;background:var(--primary-soft);border-color:#7568e933}
+.command-copy strong,.command-copy small{display:block}
+.command-copy strong{font-size:12px}
+.command-copy small{font-size:10px;color:var(--muted);margin-top:3px}
+.command-hint{font-size:10px;color:var(--primary);white-space:nowrap}
+.command-empty{text-align:center;color:var(--muted);font-size:12px;padding:28px 10px}
+.command-footer{border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+@media(max-width:760px){.topbar-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end}.command-launcher{height:34px;padding:0 8px}.command-launcher kbd{display:none}.command-launcher span{display:none}.command-dialog{align-self:center}.command-panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.command-item,.command-launcher{transition:none}}
