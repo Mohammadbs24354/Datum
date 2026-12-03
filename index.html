@@ -57,6 +57,15 @@
         <p id="customizer-status" class="status-message" role="status"></p>
       </form>
     </dialog>
+    <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
+      <div class="command-panel">
+        <div class="command-heading"><div><p class="eyebrow">DATUM COMMAND CENTER</p><h2 id="command-title">إلى أين تريد الذهاب؟</h2></div><kbd>ESC</kbd></div>
+        <label class="visually-hidden" for="command-search">ابحث عن قسم أو إجراء</label>
+        <input id="command-search" class="command-search" type="search" placeholder="ابحث عن قسم أو نفّذ أمراً…">
+        <ul id="command-results" class="command-results" aria-label="الأوامر المتاحة"></ul>
+        <div class="command-footer"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> للفتح من أي مكان</span><span>اكتب للبحث · Enter للتنفيذ</span></div>
+      </div>
+    </dialog>
     <main class="main-content">
       <header class="topbar">
         <div><span class="eyebrow">لوحة التحكم</span><h1>لوحة العالم</h1></div>
@@ -66,7 +75,7 @@
           <button class="install-button" id="install-app" type="button" hidden>＋ تثبيت التطبيق</button>
           <button class="utility-button" id="unit-toggle" type="button" aria-label="تغيير وحدة الحرارة" title="تغيير وحدة الحرارة">°C</button>
           <button class="utility-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false" title="تبديل المظهر">☾</button>
-          <button class="customize-button" id="open-customizer" type="button">⚙ تخصيص اللوحة</button><button class="icon-button" id="refresh-button" type="button" title="تحديث جميع البيانات" aria-label="تحديث جميع البيانات">↻</button>
+          <button class="customize-button" id="open-customizer" type="button">⚙ تخصيص اللوحة</button><button class="command-launcher" id="open-command-center" type="button" aria-label="فتح مركز الأوامر" title="مركز الأوامر · Ctrl+K">⌘ <span>الأوامر</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="refresh-button" type="button" title="تحديث جميع البيانات" aria-label="تحديث جميع البيانات">↻</button>
           <div class="avatar">D</div>
         </div>
       </header>
@@ -221,6 +230,7 @@
   <script src="js/dashboard-customizer.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/productivity.js"></script>
+  <script src="js/command-center.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
