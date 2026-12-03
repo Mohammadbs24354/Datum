@@ -90,3 +90,17 @@ The browser code is organized into focused feature modules under `js/` instead o
 - `main.js`: `DatumApplication`, the composition root that connects the feature controllers and starts the app.
 
 Each feature is encapsulated in a dedicated class/controller. The HTML loads these classic scripts in dependency order, so the dashboard remains build-step-free and can still be opened from a simple static host.
+
+
+## Command center
+
+Datum includes a keyboard-first command palette for fast navigation and common actions.
+
+- Press `Ctrl + K` (or `⌘ + K` on macOS) from anywhere to open it.
+- Press `/` when you are not typing in a field to open search.
+- Search in Arabic or English for a dashboard section or action.
+- Jump directly to clocks, weather, maps, currency, news, calendar, date tools and productivity.
+- Trigger quick actions such as starting focus mode, refreshing data, switching theme and opening dashboard customization.
+- Press `Escape` to dismiss the palette.
+
+The command center is local-first and does not send search terms to an external service.
