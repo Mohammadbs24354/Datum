@@ -9,6 +9,7 @@ class DatumApplication {
     this.customizer = dashboardCustomizer;
     this.calendar = calendarService;
     this.productivity = productivityManager;
+    this.commandCenter = commandCenter;
   }
 
   bindEvents() {
@@ -50,6 +51,7 @@ class DatumApplication {
 
   start() {
     this.bindEvents();
+    this.commandCenter.init();
     initDashboardPreferences();
     initPwa();
     updateClocks();
