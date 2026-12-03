@@ -360,7 +360,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v2");
+  expect(workerSource).toContain("datum-shell-v3");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -488,7 +488,8 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     financeNews: window.datumApp?.financeNews?.constructor?.name,
     customizer: window.datumApp?.customizer?.constructor?.name,
     calendar: window.datumApp?.calendar?.constructor?.name,
-    productivity: window.datumApp?.productivity?.constructor?.name
+    productivity: window.datumApp?.productivity?.constructor?.name,
+    commandCenter: window.datumApp?.commandCenter?.constructor?.name
   }));
   expect(controllers).toEqual({
     app: "DatumApplication",
@@ -499,7 +500,40 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     financeNews: "FinanceNewsService",
     customizer: "DashboardCustomizer",
     calendar: "CalendarService",
-    productivity: "ProductivityManager"
+    productivity: "ProductivityManager",
+    commandCenter: "CommandCenter"
   });
   expect(pageErrors).toEqual([]);
+});
+
+
+test("opens the command center with Ctrl+K and filters navigation commands", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.locator("#command-dialog")).toBeVisible();
+  await expect(page.locator("#command-search")).toBeFocused();
+  await page.locator("#command-search").fill("العملات");
+  await expect(page.locator("#command-results .command-item")).toHaveCount(1);
+  await expect(page.locator("#command-results")).toContainText("محول العملات");
+  await page.locator("#command-results .command-item").click();
+  await expect(page.locator("#command-dialog")).not.toBeVisible();
+  await expect(page.locator("#currency")).toBeInViewport();
+});
+
+test("supports slash shortcut, empty search feedback and Escape dismissal", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("/");
+  await expect(page.locator("#command-dialog")).toBeVisible();
+  await page.locator("#command-search").fill("no matching datum command");
+  await expect(page.locator(".command-empty")).toContainText("لا توجد أوامر مطابقة");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#command-dialog")).not.toBeVisible();
+});
+
+test("runs a quick action from the command center", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await page.locator("#command-search").fill("تخصيص");
+  await page.locator("#command-results .command-item").click();
+  await expect(page.locator("#customizer-dialog")).toBeVisible();
 });
