@@ -170,6 +170,20 @@
         <p id="news-status" class="status-message" role="status">تُعرض عناوين وروابط خارجية؛ تحقق من المصدر الأصلي للتفاصيل.</p>
       </section>
 
+      <section class="section-block" id="world-briefing">
+        <div class="section-heading"><div><p class="eyebrow">صورة موحّدة لما يحدث الآن</p><h2>موجز العالم</h2></div><span class="section-note">طقس + أخبار + عملات + توقيت برلين</span></div>
+        <div class="world-briefing-panel">
+          <div class="briefing-toolbar">
+            <div><span class="briefing-kicker">DATUM INTELLIGENCE</span><h3>ملخص يومك في نظرة واحدة</h3><p>يجمع المعلومات التي حمّلتها اللوحة ويعرض إشارات واضحة دون اختلاق توقعات.</p></div>
+            <div class="briefing-actions"><button class="secondary-button" id="briefing-refresh" type="button">↻ تحديث الموجز</button><button class="primary-action" id="briefing-copy" type="button">نسخ التقرير</button></div>
+          </div>
+          <div class="briefing-grid" id="briefing-content" aria-live="polite">
+            <article class="briefing-card briefing-neutral"><h3>جارٍ تجهيز الموجز</h3><p>سيظهر هنا ملخص الطقس والأخبار وأسعار الصرف المتاحة.</p></article>
+          </div>
+          <div class="briefing-footer"><span id="briefing-updated">لم يتم التحديث بعد</span><span id="briefing-status" role="status">يُبنى محلياً من بيانات اللوحة.</span></div>
+        </div>
+      </section>
+
       <section class="section-block" id="calendar">
         <div class="section-heading"><div><p class="eyebrow">مناسبات حول العالم</p><h2>التقويم والعطلات الرسمية</h2></div><span class="section-note">اختر الدولة والسنة</span></div>
         <div class="holiday-panel">
