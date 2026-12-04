@@ -99,6 +99,29 @@
         </div>
       </section>
 
+      <section class="section-block" id="meeting-planner">
+        <div class="section-heading"><div><p class="eyebrow">تعاون بلا حدود</p><h2>مخطط الاجتماعات العالمي</h2></div><span class="section-note">اكتشف أفضل وقت يناسب الطرفين</span></div>
+        <div class="meeting-planner-card">
+          <div class="meeting-planner-intro"><span class="meeting-icon">◷</span><div><h3>متى يكون الجميع متاحاً؟</h3><p>ابحث عن فترات عمل مشتركة بين برلين والمدينة التي تختارها، مع احتساب التوقيت الصيفي تلقائياً.</p></div></div>
+          <div class="meeting-controls">
+            <div><label for="meeting-city">المدينة الأخرى</label><select id="meeting-city">
+              <option value="Europe/London">لندن · المملكة المتحدة</option>
+              <option value="America/New_York" selected>نيويورك · الولايات المتحدة</option>
+              <option value="Asia/Dubai">دبي · الإمارات</option>
+              <option value="Asia/Tokyo">طوكيو · اليابان</option>
+              <option value="Australia/Sydney">سيدني · أستراليا</option>
+              <option value="Africa/Cairo">القاهرة · مصر</option>
+              <option value="Asia/Riyadh">الرياض · السعودية</option>
+              <option value="Europe/Paris">باريس · فرنسا</option>
+            </select></div>
+            <div><label for="meeting-duration">المدة المطلوبة</label><select id="meeting-duration"><option value="30">30 دقيقة</option><option value="60" selected>ساعة واحدة</option><option value="90">90 دقيقة</option><option value="120">ساعتان</option></select></div>
+            <button type="button" class="primary-action" id="meeting-find">ابحث عن أوقات مناسبة</button>
+          </div>
+          <div class="meeting-results" id="meeting-results" aria-live="polite"><p class="muted">اضغط على زر البحث لعرض أفضل الفترات المشتركة خلال الأيام السبعة القادمة.</p></div>
+          <p class="meeting-footnote">ساعات العمل الافتراضية: من الاثنين إلى الجمعة، 09:00–17:00 في كل مدينة. النتائج محسوبة محلياً على جهازك.</p>
+        </div>
+      </section>
+
       <section class="section-block" id="weather">
         <div class="section-heading"><div><p class="eyebrow">حالة الجو الآن</p><h2>الطقس والتوقعات</h2></div><span class="section-note">مصدر البيانات: Open-Meteo</span></div>
         <div class="weather-layout">
@@ -231,6 +254,7 @@
   <script src="js/calendar.js"></script>
   <script src="js/productivity.js"></script>
   <script src="js/command-center.js"></script>
+  <script src="js/meeting-planner.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
