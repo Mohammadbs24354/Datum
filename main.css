@@ -314,3 +314,20 @@ button,input,select,textarea{max-width:100%}
 .meeting-footnote{font-size:10px;color:var(--muted);margin:14px 0 0;line-height:1.7}
 @media(max-width:850px){.meeting-window-list{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.meeting-planner-card{padding:14px}.meeting-controls{grid-template-columns:1fr 1fr}.meeting-controls .primary-action{grid-column:1/-1;width:100%}.meeting-window-list{grid-template-columns:1fr}.meeting-window{padding:12px}.meeting-window-times strong{font-size:11px}}
+
+
+/* World briefing: compact, readable intelligence snapshot */
+.world-briefing-panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 26px #10182708}
+.briefing-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.briefing-kicker{display:inline-block;color:var(--primary);font-size:9px;font-weight:800;letter-spacing:1.6px;margin-bottom:5px}
+.briefing-toolbar h3{margin:0 0 5px;font-size:16px}
+.briefing-toolbar p{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+.briefing-actions{display:flex;gap:8px;flex-wrap:wrap}
+.briefing-actions button{min-height:39px}
+.briefing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.briefing-card{min-width:0;border:1px solid var(--line);border-right:3px solid var(--primary);border-radius:12px;padding:14px;background:var(--bg)}
+.briefing-card h3{margin:0 0 7px;font-size:12px}
+.briefing-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+.briefing-positive{border-right-color:#239b75}.briefing-warning{border-right-color:#d58b27}.briefing-info{border-right-color:#4b83cf}.briefing-neutral{border-right-color:var(--muted)}
+.briefing-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:14px;color:var(--muted);font-size:10px;line-height:1.8}
+@media(max-width:700px){.world-briefing-panel{padding:14px}.briefing-toolbar{align-items:flex-start;flex-direction:column}.briefing-actions{width:100%}.briefing-actions button{flex:1}.briefing-grid{grid-template-columns:1fr}.briefing-footer{display:grid;gap:4px}}
