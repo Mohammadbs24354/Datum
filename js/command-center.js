@@ -12,6 +12,7 @@ class CommandCenter {
       { label: "الخريطة التفاعلية", detail: "استكشف الأماكن والمواقع", keywords: "map places location", target: "#map-section", type: "section" },
       { label: "محول العملات", detail: "تحويل بين العملات", keywords: "currency money exchange", target: "#currency", type: "section" },
       { label: "أخبار العالم", detail: "ابحث في الأخبار", keywords: "news world", target: "#world-news", type: "section" },
+      { label: "موجز العالم", detail: "ملخص الطقس والأخبار والعملات في شاشة واحدة", keywords: "briefing intelligence report overview", target: "#world-briefing", type: "section" },
       { label: "التقويم والعطلات", detail: "العطلات الرسمية", keywords: "calendar holidays", target: "#calendar", type: "section" },
       { label: "أدوات التاريخ", detail: "حساب الأيام والتواريخ", keywords: "date days", target: "#date-tools", type: "section" },
       { label: "مركز الإنتاجية", detail: "المهام والملاحظات والتركيز", keywords: "tasks notes focus productivity", target: "#productivity", type: "section" },
