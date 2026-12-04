@@ -81,6 +81,11 @@ class CommandCenter {
     document.getElementById("open-command-center").addEventListener("click", () => this.open());
     this.input.addEventListener("input", () => this.render(this.input.value));
     this.input.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.dialog.close();
+        return;
+      }
       if (event.key === "Enter") {
         event.preventDefault();
         const first = this.commands.filter(command =>
