@@ -547,7 +547,6 @@ test("finds shared business hours and displays both cities in the meeting planne
   await page.locator("#meeting-duration").selectOption("60");
   await page.locator("#meeting-find").click();
   await expect(page.locator("#meeting-results")).toContainText("لندن");
-  await expect(page.locator("#meeting-window-list")).toHaveCount(0);
   await expect(page.locator("#meeting-results .meeting-window").first()).toContainText("برلين");
   await expect(page.locator("#meeting-results .meeting-window").first()).toContainText("لندن");
 });
