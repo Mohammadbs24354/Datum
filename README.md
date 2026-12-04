@@ -11,6 +11,7 @@ Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and Ja
 
 - Live world clocks for Berlin, London, New York, Dubai, Tokyo and Sydney.
 - Global meeting planner that finds shared weekday business hours between Berlin and eight international time zones, with daylight-saving changes handled by IANA timezone data.
+- World briefing that combines the dashboard's loaded weather, news headlines, exchange-rate reference and Berlin local time into a copyable, transparent snapshot. It runs locally and does not claim AI-generated analysis.
 - Current weather, five-day forecast, sunrise, sunset and daily maximum UV index.
 - Interactive world map powered by Leaflet and OpenStreetMap, with street, satellite and terrain basemaps.
 - Optional precipitation radar overlay using the latest available RainViewer radar frame.
@@ -90,6 +91,7 @@ The browser code is organized into focused feature modules under `js/` instead o
 - `productivity.js`: tasks, quick notes and focus timer.
 - `command-center.js`: keyboard-first navigation and quick actions.
 - `meeting-planner.js`: shared business-hour windows across time zones.
+- `world-briefing.js`: local-first snapshot of the latest dashboard data with copy support.
 - `main.js`: `DatumApplication`, the composition root that connects the feature controllers and starts the app.
 
 Each feature is encapsulated in a dedicated class/controller. The HTML loads these classic scripts in dependency order, so the dashboard remains build-step-free and can still be opened from a simple static host.
