@@ -10,6 +10,7 @@ class DatumApplication {
     this.calendar = calendarService;
     this.productivity = productivityManager;
     this.commandCenter = commandCenter;
+    this.meetingPlanner = meetingPlanner;
   }
 
   bindEvents() {
@@ -52,6 +53,7 @@ class DatumApplication {
   start() {
     this.bindEvents();
     this.commandCenter.init();
+    this.meetingPlanner.init();
     initDashboardPreferences();
     initPwa();
     updateClocks();
