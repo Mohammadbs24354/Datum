@@ -360,7 +360,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v4");
+  expect(workerSource).toContain("datum-shell-v5");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -490,7 +490,8 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     calendar: window.datumApp?.calendar?.constructor?.name,
     productivity: window.datumApp?.productivity?.constructor?.name,
     commandCenter: window.datumApp?.commandCenter?.constructor?.name,
-    meetingPlanner: window.datumApp?.meetingPlanner?.constructor?.name
+    meetingPlanner: window.datumApp?.meetingPlanner?.constructor?.name,
+    worldBriefing: window.datumApp?.worldBriefing?.constructor?.name
   }));
   expect(controllers).toEqual({
     app: "DatumApplication",
@@ -503,7 +504,8 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     calendar: "CalendarService",
     productivity: "ProductivityManager",
     commandCenter: "CommandCenter",
-    meetingPlanner: "MeetingPlanner"
+    meetingPlanner: "MeetingPlanner",
+    worldBriefing: "WorldBriefing"
   });
   expect(pageErrors).toEqual([]);
 });
@@ -566,10 +568,32 @@ test("caches all application feature scripts in the versioned offline shell", as
     "/js/state.js", "/js/core.js", "/js/pwa.js", "/js/preferences.js",
     "/js/weather.js", "/js/finance-news.js", "/js/dashboard-customizer.js",
     "/js/calendar.js", "/js/productivity.js", "/js/command-center.js",
-    "/js/meeting-planner.js"
+    "/js/meeting-planner.js", "/js/world-briefing.js"
   ];
   for (const path of paths) {
     const response = await request.get(path);
     expect(response.ok(), path + " should be served").toBeTruthy();
   }
+});
+
+
+test("builds a local world briefing from weather, headlines and exchange data", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#briefing-content .briefing-card")).toHaveCount(4);
+  await expect(page.locator("#briefing-content")).toContainText("توقيت برلين");
+  await expect(page.locator("#briefing-status")).toContainText("محلياً");
+  await page.locator("#briefing-refresh").click();
+  await expect(page.locator("#briefing-updated")).toContainText("آخر تجميع");
+  await expect(page.locator("#briefing-copy")).toBeEnabled();
+});
+
+test("adds the world briefing to command search and dashboard customization", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await page.locator("#command-search").fill("موجز العالم");
+  await expect(page.locator("#command-results .command-item")).toHaveCount(1);
+  await page.locator("#command-results .command-item").click();
+  await expect(page.locator("#world-briefing")).toBeInViewport();
+  await page.locator("#open-customizer").click();
+  await expect(page.locator('[data-section-toggle="world-briefing"]')).toBeChecked();
 });
