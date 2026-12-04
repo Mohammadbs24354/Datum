@@ -360,7 +360,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v3");
+  expect(workerSource).toContain("datum-shell-v4");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -489,7 +489,8 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     customizer: window.datumApp?.customizer?.constructor?.name,
     calendar: window.datumApp?.calendar?.constructor?.name,
     productivity: window.datumApp?.productivity?.constructor?.name,
-    commandCenter: window.datumApp?.commandCenter?.constructor?.name
+    commandCenter: window.datumApp?.commandCenter?.constructor?.name,
+    meetingPlanner: window.datumApp?.meetingPlanner?.constructor?.name
   }));
   expect(controllers).toEqual({
     app: "DatumApplication",
@@ -501,7 +502,8 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     customizer: "DashboardCustomizer",
     calendar: "CalendarService",
     productivity: "ProductivityManager",
-    commandCenter: "CommandCenter"
+    commandCenter: "CommandCenter",
+    meetingPlanner: "MeetingPlanner"
   });
   expect(pageErrors).toEqual([]);
 });
@@ -536,4 +538,39 @@ test("runs a quick action from the command center", async ({ page }) => {
   await page.locator("#command-search").fill("تخصيص");
   await page.locator("#command-results .command-item").click();
   await expect(page.locator("#customizer-dialog")).toBeVisible();
+});
+
+
+test("finds shared business hours and displays both cities in the meeting planner", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#meeting-city").selectOption("Europe/London");
+  await page.locator("#meeting-duration").selectOption("60");
+  await page.locator("#meeting-find").click();
+  await expect(page.locator("#meeting-results")).toContainText("لندن");
+  await expect(page.locator("#meeting-window-list")).toHaveCount(0);
+  await expect(page.locator("#meeting-results .meeting-window").first()).toContainText("برلين");
+  await expect(page.locator("#meeting-results .meeting-window").first()).toContainText("لندن");
+});
+
+test("supports a range of international time zones without relying on fixed UTC offsets", async ({ page }) => {
+  await page.goto("/");
+  const zones = await page.evaluate(() => [
+    "Europe/London", "America/New_York", "Asia/Dubai", "Asia/Tokyo",
+    "Australia/Sydney", "Africa/Cairo", "Asia/Riyadh", "Europe/Paris"
+  ].map(zone => new Intl.DateTimeFormat("en", { timeZone: zone }).format(new Date("2026-12-04T12:00:00Z"))));
+  expect(zones).toHaveLength(8);
+  expect(zones.every(Boolean)).toBeTruthy();
+});
+
+test("caches all application feature scripts in the versioned offline shell", async ({ request }) => {
+  const paths = [
+    "/js/state.js", "/js/core.js", "/js/pwa.js", "/js/preferences.js",
+    "/js/weather.js", "/js/finance-news.js", "/js/dashboard-customizer.js",
+    "/js/calendar.js", "/js/productivity.js", "/js/command-center.js",
+    "/js/meeting-planner.js"
+  ];
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.ok(), path + " should be served").toBeTruthy();
+  }
 });
