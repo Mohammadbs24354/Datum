@@ -10,6 +10,7 @@ Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and Ja
 - Accessible utility controls, visible synchronization feedback and reduced-motion support.
 
 - Live world clocks for Berlin, London, New York, Dubai, Tokyo and Sydney.
+- Global meeting planner that finds shared weekday business hours between Berlin and eight international time zones, with daylight-saving changes handled by IANA timezone data.
 - Current weather, five-day forecast, sunrise, sunset and daily maximum UV index.
 - Interactive world map powered by Leaflet and OpenStreetMap, with street, satellite and terrain basemaps.
 - Optional precipitation radar overlay using the latest available RainViewer radar frame.
@@ -35,7 +36,7 @@ Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and Ja
 
 ## Installable app and offline shell
 
-Datum is a Progressive Web App (PWA). On supported browsers, use the install prompt in the header to add it to the home screen or desktop. A service worker caches the application shell so the dashboard can reopen offline; live weather, currency, news and holiday requests still require an internet connection.
+Datum is a Progressive Web App (PWA). On supported browsers, use the install prompt in the header to add it to the home screen or desktop. A service worker caches the application shell and all first-party JavaScript feature modules so the dashboard can reopen offline; live weather, currency, news, holiday requests and third-party map tiles still require an internet connection.
 
 ## Interface preferences
 
@@ -87,6 +88,8 @@ The browser code is organized into focused feature modules under `js/` instead o
 - `dashboard-customizer.js`: dashboard section visibility and layout preferences.
 - `calendar.js`: public holidays and date tools.
 - `productivity.js`: tasks, quick notes and focus timer.
+- `command-center.js`: keyboard-first navigation and quick actions.
+- `meeting-planner.js`: shared business-hour windows across time zones.
 - `main.js`: `DatumApplication`, the composition root that connects the feature controllers and starts the app.
 
 Each feature is encapsulated in a dedicated class/controller. The HTML loads these classic scripts in dependency order, so the dashboard remains build-step-free and can still be opened from a simple static host.
@@ -104,3 +107,8 @@ Datum includes a keyboard-first command palette for fast navigation and common a
 - Press `Escape` to dismiss the palette.
 
 The command center is local-first and does not send search terms to an external service.
+
+
+## Global meeting planner
+
+The meeting planner searches the next seven days in 15-minute increments for periods when Berlin and a selected city are both within the default Monday–Friday, 09:00–17:00 working window. It returns up to three upcoming shared windows and displays the start/end time in both cities. All calculations use IANA time-zone identifiers through `Intl.DateTimeFormat`, rather than fixed UTC offsets, so daylight-saving transitions are accounted for. The planner runs entirely in the browser and does not transmit meeting preferences.
