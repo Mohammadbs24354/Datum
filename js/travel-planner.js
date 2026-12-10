@@ -60,6 +60,7 @@ class TravelPlanner {
   }
 
   render() {
+    this.lastSummary = "";
     const origin = document.getElementById("travel-origin").value;
     const destination = document.getElementById("travel-destination").value;
     const departureValue = document.getElementById("travel-departure").value;
