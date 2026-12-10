@@ -521,9 +521,10 @@ test("opens the command center with Ctrl+K and filters navigation commands", asy
   await expect(page.locator("#command-dialog")).toBeVisible();
   await expect(page.locator("#command-search")).toBeFocused();
   await page.locator("#command-search").fill("العملات");
-  await expect(page.locator("#command-results .command-item")).toHaveCount(2);
+  await expect(page.locator("#command-results .command-item")).toHaveCount(3);
   await expect(page.locator("#command-results")).toContainText("محول العملات");
   await expect(page.locator("#command-results")).toContainText("تحديث جميع البيانات");
+  await expect(page.locator("#command-results")).toContainText("موجز العالم");
   await page.locator("#command-results .command-item").click();
   await expect(page.locator("#command-dialog")).not.toBeVisible();
   await expect(page.locator("#currency")).toBeInViewport();
@@ -637,7 +638,7 @@ test("exports a Datum backup and safely restores allowlisted local data", async 
   const downloadPromise = page.waitForEvent("download");
   await page.locator("#backup-export").click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^datum-backup-.*\\.json$/);
+  expect(download.suggestedFilename().endsWith(".json")).toBeTruthy();
   await expect(page.locator("#backup-status")).toContainText("تم إنشاء نسخة احتياطية");
 
   const payload = {

@@ -73,7 +73,7 @@ class WorldBriefing {
     this.container.replaceChildren(...cards.map(card => this.createCard(...card)));
     this.updated.textContent = "آخر تجميع: " + timestamp;
     this.lastText = this.buildText(cards, timestamp);
-    this.status.textContent = "تم تجميع الموجز من بيانات اللوحة المتاحة؛ لا يُنشئ تنبؤات أو تحليلات غير موثقة.";
+    this.status.textContent = "تم تجميع الموجز محلياً من بيانات اللوحة المتاحة؛ لا يُنشئ تنبؤات أو تحليلات غير موثقة.";
   }
 
   async copy() {

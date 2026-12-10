@@ -127,3 +127,8 @@ Choose origin and destination time zones, a local departure date/time, and fligh
 ## Backup and restore
 
 The backup center exports only known Datum-owned local-storage keys: preferences, saved places, dashboard layout, tasks and quick notes. It does not read unrelated browser storage or send the file anywhere. Before restore, the JSON format, schema version, allowed keys, size and supported data structures are validated. Restoring replaces the supported Datum data on the current device; reload the page after a successful restore.
+
+
+## Publish with GitHub Pages
+
+The publishing workflow copies only the static website files to the `gh-pages` branch. To make the site publicly available, enable GitHub Pages once in repository settings: **Settings → Pages → Build and deployment → Deploy from a branch → gh-pages → /(root)**. The workflow does not attempt to create or change repository Pages settings because that requires repository administration permission not granted to the Actions integration.
