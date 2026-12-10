@@ -331,3 +331,35 @@ button,input,select,textarea{max-width:100%}
 .briefing-positive{border-right-color:#239b75}.briefing-warning{border-right-color:#d58b27}.briefing-info{border-right-color:#4b83cf}.briefing-neutral{border-right-color:var(--muted)}
 .briefing-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:14px;color:var(--muted);font-size:10px;line-height:1.8}
 @media(max-width:700px){.world-briefing-panel{padding:14px}.briefing-toolbar{align-items:flex-start;flex-direction:column}.briefing-actions{width:100%}.briefing-actions button{flex:1}.briefing-grid{grid-template-columns:1fr}.briefing-footer{display:grid;gap:4px}}
+
+
+/* Travel planner and jet-lag guidance */
+.travel-panel,.backup-panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 26px #10182708}
+.travel-intro,.backup-intro{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.travel-icon,.backup-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:13px;background:var(--primary-soft);color:var(--primary);font-size:23px}
+.travel-intro h3,.backup-intro h3{margin:0 0 5px;font-size:15px}
+.travel-intro p,.backup-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+.travel-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.travel-controls>div{display:grid;gap:7px;min-width:0}
+.travel-controls label,.backup-file-label{font-size:11px;color:var(--muted)}
+.travel-controls select,.travel-controls input{width:100%;min-height:43px;border:1px solid var(--line);border-radius:9px;padding:0 11px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px}
+.travel-controls .primary-action{grid-column:1/-1;min-height:43px}
+.travel-results{margin-top:16px}
+.travel-result-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:var(--bg)}
+.travel-result-card h3{margin:0 0 12px;font-size:14px}
+.travel-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.travel-time-grid>div{display:grid;gap:6px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.travel-time-grid span{font-size:10px;color:var(--muted)}
+.travel-time-grid strong{font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.jetlag-level{padding:10px 12px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.8}
+.jetlag-positive{background:#e8f7f0;color:#16734f}.jetlag-warning{background:#fff4df;color:#986018}.jetlag-danger{background:#ffeded;color:#a33c3c}
+.travel-advice{margin:10px 0 0;padding-right:20px;color:var(--muted);font-size:11px;line-height:2}
+.travel-empty{padding:15px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px}
+.travel-result-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.travel-footnote,.backup-warning{margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.8}
+.backup-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.backup-actions button{min-height:41px}
+.backup-actions input[type=file]{max-width:230px;font:inherit;font-size:11px;color:var(--muted)}
+.backup-actions button:disabled{opacity:.45;cursor:not-allowed}
+.backup-preview{margin-top:15px;padding:13px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:650px){.travel-panel,.backup-panel{padding:14px}.travel-controls{grid-template-columns:1fr}.travel-controls .primary-action{grid-column:auto;width:100%}.travel-time-grid{grid-template-columns:1fr}.backup-actions{align-items:stretch;flex-direction:column}.backup-actions button,.backup-actions input[type=file]{width:100%;max-width:none}.travel-result-actions{align-items:flex-start;flex-direction:column}}
