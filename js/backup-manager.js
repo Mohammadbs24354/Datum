@@ -42,7 +42,7 @@ class BackupManager {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     const count = Object.keys(payload.entries).length;
     this.status.textContent = "تم إنشاء نسخة احتياطية من " + count + " مجموعات بيانات. احتفظ بالملف في مكان آمن.";
     this.preview.textContent = "آخر نسخة: " + new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short" }).format(new Date(payload.createdAt));
@@ -56,8 +56,29 @@ class BackupManager {
     if (keys.some(key => !DATUM_BACKUP_KEYS.includes(key))) throw new Error("يحتوي الملف على مفاتيح غير معروفة؛ لم يتم استيراد أي بيانات.");
     if (keys.some(key => typeof payload.entries[key] !== "string")) throw new Error("بنية البيانات داخل الملف غير صالحة.");
     keys.forEach(key => {
-      try { JSON.parse(payload.entries[key]); }
-      catch { if (key !== "datum-quick-notes-v1") throw new Error("تعذر التحقق من بيانات " + key + "."); }
+      const raw = payload.entries[key];
+      if (key === "datum-quick-notes-v1") {
+        if (raw.length > 5000) throw new Error("الملاحظات في النسخة تتجاوز الحد المسموح.");
+        return;
+      }
+      let value;
+      try { value = JSON.parse(raw); }
+      catch { throw new Error("تعذر التحقق من بيانات " + key + "."); }
+      if (key === "datum-tasks-v1" && (!Array.isArray(value) || value.length > 200 ||
+          value.some(task => !task || typeof task.id !== "string" || typeof task.title !== "string" ||
+            typeof task.completed !== "boolean" || !["low", "normal", "high"].includes(task.priority)))) {
+        throw new Error("قائمة المهام في النسخة الاحتياطية غير صالحة.");
+      }
+      if (key === "datum-favorite-places-v1" && (!Array.isArray(value) || value.length > 12)) {
+        throw new Error("قائمة الأماكن المفضلة في النسخة غير صالحة.");
+      }
+      if (key === "datum-preferences-v2" && (!value || typeof value !== "object" ||
+          !["light", "dark"].includes(value.theme) || !["celsius", "fahrenheit"].includes(value.temperatureUnit))) {
+        throw new Error("تفضيلات Datum في النسخة غير صالحة.");
+      }
+      if (key === "datum-dashboard-layout-v1" && (!value || typeof value !== "object" || Array.isArray(value))) {
+        throw new Error("تخطيط اللوحة في النسخة غير صالح.");
+      }
     });
     return payload;
   }
