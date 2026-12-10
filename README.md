@@ -11,6 +11,8 @@ Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and Ja
 
 - Live world clocks for Berlin, London, New York, Dubai, Tokyo and Sydney.
 - Global meeting planner that finds shared weekday business hours between Berlin and eight international time zones, with daylight-saving changes handled by IANA timezone data.
+- Travel planner for 14 international time zones, converting local departure to destination arrival and estimating jet-lag intensity with practical adjustment guidance.
+- Local backup and restore for Datum tasks, notes, favorites, preferences and dashboard layout. Backup files are validated before import and never uploaded to a server.
 - World briefing that combines the dashboard's loaded weather, news headlines, exchange-rate reference and Berlin local time into a copyable, transparent snapshot. It runs locally and does not claim AI-generated analysis.
 - Current weather, five-day forecast, sunrise, sunset and daily maximum UV index.
 - Interactive world map powered by Leaflet and OpenStreetMap, with street, satellite and terrain basemaps.
@@ -92,6 +94,8 @@ The browser code is organized into focused feature modules under `js/` instead o
 - `command-center.js`: keyboard-first navigation and quick actions.
 - `meeting-planner.js`: shared business-hour windows across time zones.
 - `world-briefing.js`: local-first snapshot of the latest dashboard data with copy support.
+- `travel-planner.js`: DST-aware itinerary conversion and jet-lag guidance.
+- `backup-manager.js`: validated JSON export and restore for allowlisted Datum local-storage data.
 - `main.js`: `DatumApplication`, the composition root that connects the feature controllers and starts the app.
 
 Each feature is encapsulated in a dedicated class/controller. The HTML loads these classic scripts in dependency order, so the dashboard remains build-step-free and can still be opened from a simple static host.
@@ -114,3 +118,12 @@ The command center is local-first and does not send search terms to an external 
 ## Global meeting planner
 
 The meeting planner searches the next seven days in 15-minute increments for periods when Berlin and a selected city are both within the default Monday–Friday, 09:00–17:00 working window. It returns up to three upcoming shared windows and displays the start/end time in both cities. All calculations use IANA time-zone identifiers through `Intl.DateTimeFormat`, rather than fixed UTC offsets, so daylight-saving transitions are accounted for. The planner runs entirely in the browser and does not transmit meeting preferences.
+
+
+## Travel planning and jet lag
+
+Choose origin and destination time zones, a local departure date/time, and flight duration. Datum converts the departure to an absolute instant and calculates arrival in the destination's local time, including daylight-saving transitions. It provides a simple time-difference severity estimate and practical sleep/light/hydration suggestions. The estimate is informational, not medical advice.
+
+## Backup and restore
+
+The backup center exports only known Datum-owned local-storage keys: preferences, saved places, dashboard layout, tasks and quick notes. It does not read unrelated browser storage or send the file anywhere. Before restore, the JSON format, schema version, allowed keys, size and supported data structures are validated. Restoring replaces the supported Datum data on the current device; reload the page after a successful restore.
