@@ -33,6 +33,7 @@
         <a class="nav-link" href="#calendar"><span>▣</span> التقويم والعطلات</a>
         <a class="nav-link" href="#date-tools"><span>▦</span> أدوات التاريخ</a>
         <a class="nav-link" href="#productivity"><span>✓</span> الإنتاجية</a>
+        <a class="nav-link" href="#backup-center"><span>◈</span> النسخ الاحتياطي</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="live-indicator"><i></i> الخدمات متصلة</div>
@@ -46,6 +47,8 @@
         <div class="customizer-header"><div><p class="eyebrow">مساحة عملك</p><h2 id="customizer-title">تخصيص لوحة Datum</h2><p>اختر الأقسام التي تريد ظهورها في لوحتك. سيتم حفظ اختيارك على هذا الجهاز.</p></div><button class="dialog-close" value="cancel" aria-label="إغلاق">×</button></div>
         <div class="customizer-options">
           <label><input type="checkbox" data-section-toggle="world-clock" checked> الساعة العالمية</label>
+          <label><input type="checkbox" data-section-toggle="meeting-planner" checked> مخطط الاجتماعات</label>
+          <label><input type="checkbox" data-section-toggle="travel-planner" checked> مخطط السفر</label>
           <label><input type="checkbox" data-section-toggle="weather" checked> الطقس والتوقعات</label>
           <label><input type="checkbox" data-section-toggle="map-section" checked> الخريطة والأماكن المفضلة</label>
           <label><input type="checkbox" data-section-toggle="currency" checked> محول العملات</label>
@@ -54,6 +57,7 @@
           <label><input type="checkbox" data-section-toggle="calendar" checked> التقويم والعطلات</label>
           <label><input type="checkbox" data-section-toggle="date-tools" checked> أدوات التاريخ</label>
           <label><input type="checkbox" data-section-toggle="productivity" checked> مركز الإنتاجية</label>
+          <label><input type="checkbox" data-section-toggle="backup-center" checked> مركز النسخ الاحتياطي</label>
         </div>
         <div class="customizer-footer"><button type="button" class="reset-layout" id="reset-layout">استعادة الكل</button><button type="submit" class="save-layout" id="save-layout">حفظ التخصيص</button></div>
         <p id="customizer-status" class="status-message" role="status"></p>
@@ -121,6 +125,23 @@
           </div>
           <div class="meeting-results" id="meeting-results" aria-live="polite"><p class="muted">اضغط على زر البحث لعرض أفضل الفترات المشتركة خلال الأيام السبعة القادمة.</p></div>
           <p class="meeting-footnote">ساعات العمل الافتراضية: من الاثنين إلى الجمعة، 09:00–17:00 في كل مدينة. النتائج محسوبة محلياً على جهازك.</p>
+        </div>
+      </section>
+
+            <section class="section-block" id="travel-planner">
+        <div class="section-heading"><div><p class="eyebrow">من المغادرة حتى التأقلم</p><h2>مخطط السفر وفرق التوقيت</h2></div><span class="section-note">توقيت صيفي · وصول محلي · Jet Lag</span></div>
+        <div class="travel-panel">
+          <div class="travel-intro"><span class="travel-icon">✈</span><div><h3>اعرف توقيت وصولك قبل أن تسافر</h3><p>حوّل موعد المغادرة المحلي إلى توقيت الوصول الحقيقي، واعرف فرق الساعة بين البلدين مع نصائح عملية للتأقلم.</p></div></div>
+          <div class="travel-controls">
+            <div><label for="travel-origin">بلد المغادرة</label><select id="travel-origin"></select></div>
+            <div><label for="travel-destination">الوجهة</label><select id="travel-destination"></select></div>
+            <div><label for="travel-departure">موعد المغادرة المحلي</label><input id="travel-departure" type="datetime-local"></div>
+            <div><label for="travel-duration">مدة الرحلة (ساعات)</label><input id="travel-duration" type="number" min="0.5" max="24" step="0.5" value="5"></div>
+            <button type="button" class="primary-action" id="travel-calculate">احسب الرحلة والتأقلم</button>
+          </div>
+          <div id="travel-results" class="travel-results" aria-live="polite"></div>
+          <div class="travel-result-actions"><button type="button" class="secondary-button" id="travel-copy">نسخ ملخص الرحلة</button><span id="travel-status" class="status-message" role="status"></span></div>
+          <p class="travel-footnote">الحسابات تستخدم قواعد المناطق الزمنية IANA في المتصفح. تقدير Jet Lag إرشادي مبسط وليس نصيحة طبية.</p>
         </div>
       </section>
 
@@ -255,6 +276,22 @@
         </div>
       </section>
 
+      <section class="section-block" id="backup-center">
+        <div class="section-heading"><div><p class="eyebrow">بياناتك تحت سيطرتك</p><h2>مركز النسخ الاحتياطي</h2></div><span class="section-note">ملف JSON · محلي · قابل للاستعادة</span></div>
+        <div class="backup-panel">
+          <div class="backup-intro"><span class="backup-icon">◈</span><div><h3>احمِ بيانات لوحة Datum</h3><p>أنشئ نسخة من المهام والملاحظات والمفضلة والتفضيلات وتخطيط اللوحة. لا يتم إرسال البيانات إلى أي خادم.</p></div></div>
+          <div class="backup-actions">
+            <button type="button" class="primary-action" id="backup-export">↓ إنشاء نسخة احتياطية</button>
+            <label class="backup-file-label" for="backup-file">اختر ملف نسخة لاستعادته</label>
+            <input id="backup-file" type="file" accept=".json,application/json">
+            <button type="button" class="secondary-button" id="backup-restore" disabled>استعادة البيانات المحددة</button>
+          </div>
+          <div class="backup-preview" id="backup-preview" aria-live="polite">لم يتم اختيار ملف بعد.</div>
+          <p class="backup-warning">تنبيه: الاستعادة تستبدل مجموعات بيانات Datum الحالية على هذا الجهاز. احتفظ بنسخة حديثة قبل الاستعادة.</p>
+          <p id="backup-status" class="status-message" role="status"></p>
+        </div>
+      </section>
+
       <footer class="footer"><span>© <span id="year-now"></span> Datum. صُمم لاستكشاف العالم.</span><span>الطقس: Open-Meteo · العملات: Frankfurter · الأخبار: GDELT · الخرائط: © OpenStreetMap</span></footer>
     </main>
   </div>
@@ -272,6 +309,8 @@
   <script src="js/command-center.js"></script>
   <script src="js/meeting-planner.js"></script>
   <script src="js/world-briefing.js"></script>
+  <script src="js/travel-planner.js"></script>
+  <script src="js/backup-manager.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
