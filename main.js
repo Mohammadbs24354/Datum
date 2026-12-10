@@ -12,6 +12,8 @@ class DatumApplication {
     this.commandCenter = commandCenter;
     this.meetingPlanner = meetingPlanner;
     this.worldBriefing = worldBriefing;
+    this.travelPlanner = travelPlanner;
+    this.backupManager = backupManager;
   }
 
   bindEvents() {
@@ -56,6 +58,8 @@ class DatumApplication {
     this.commandCenter.init();
     this.meetingPlanner.init();
     this.worldBriefing.init();
+    this.travelPlanner.init();
+    this.backupManager.init();
     initDashboardPreferences();
     initPwa();
     updateClocks();
