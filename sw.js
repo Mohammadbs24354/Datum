@@ -1,4 +1,4 @@
-const CACHE_NAME = "datum-shell-v5";
+const CACHE_NAME = "datum-shell-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -16,6 +16,8 @@ const APP_SHELL = [
   "./js/command-center.js",
   "./js/meeting-planner.js",
   "./js/world-briefing.js",
+  "./js/travel-planner.js",
+  "./js/backup-manager.js",
   "./manifest.webmanifest",
   "./assets/datum-icon.svg"
 ];
