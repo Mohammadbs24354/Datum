@@ -360,7 +360,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v5");
+  expect(workerSource).toContain("datum-shell-v6");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -491,7 +491,9 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     productivity: window.datumApp?.productivity?.constructor?.name,
     commandCenter: window.datumApp?.commandCenter?.constructor?.name,
     meetingPlanner: window.datumApp?.meetingPlanner?.constructor?.name,
-    worldBriefing: window.datumApp?.worldBriefing?.constructor?.name
+    worldBriefing: window.datumApp?.worldBriefing?.constructor?.name,
+    travelPlanner: window.datumApp?.travelPlanner?.constructor?.name,
+    backupManager: window.datumApp?.backupManager?.constructor?.name
   }));
   expect(controllers).toEqual({
     app: "DatumApplication",
@@ -505,7 +507,9 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     productivity: "ProductivityManager",
     commandCenter: "CommandCenter",
     meetingPlanner: "MeetingPlanner",
-    worldBriefing: "WorldBriefing"
+    worldBriefing: "WorldBriefing",
+    travelPlanner: "TravelPlanner",
+    backupManager: "BackupManager"
   });
   expect(pageErrors).toEqual([]);
 });
@@ -569,7 +573,8 @@ test("caches all application feature scripts in the versioned offline shell", as
     "/js/state.js", "/js/core.js", "/js/pwa.js", "/js/preferences.js",
     "/js/weather.js", "/js/finance-news.js", "/js/dashboard-customizer.js",
     "/js/calendar.js", "/js/productivity.js", "/js/command-center.js",
-    "/js/meeting-planner.js", "/js/world-briefing.js"
+    "/js/meeting-planner.js", "/js/world-briefing.js",
+    "/js/travel-planner.js", "/js/backup-manager.js"
   ];
   for (const path of paths) {
     const response = await request.get(path);
@@ -597,4 +602,84 @@ test("adds the world briefing to command search and dashboard customization", as
   await expect(page.locator("#world-briefing")).toBeInViewport();
   await page.locator("#open-customizer").click();
   await expect(page.locator('[data-section-toggle="world-briefing"]')).toBeChecked();
+});
+
+
+test("calculates a travel itinerary across time zones and estimates jet lag", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#travel-origin").selectOption("Europe/Berlin");
+  await page.locator("#travel-destination").selectOption("America/New_York");
+  await page.locator("#travel-departure").fill("2026-12-15T10:00");
+  await page.locator("#travel-duration").fill("8");
+  await page.locator("#travel-calculate").click();
+  await expect(page.locator("#travel-results")).toContainText("ملخص رحلتك");
+  await expect(page.locator("#travel-results")).toContainText("فرق التوقيت عند الوصول: -6 ساعة");
+  await expect(page.locator("#travel-results")).toContainText("مستوى التأقلم المتوقع");
+  await expect(page.locator("#travel-results")).toContainText("النوم");
+});
+
+test("rejects a nonexistent local departure time during the daylight-saving transition", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#travel-origin").selectOption("Europe/Berlin");
+  await page.locator("#travel-destination").selectOption("America/New_York");
+  await page.locator("#travel-departure").fill("2026-03-29T02:30");
+  await page.locator("#travel-duration").fill("2");
+  await page.locator("#travel-calculate").click();
+  await expect(page.locator("#travel-results")).toContainText("هذا الوقت المحلي غير موجود");
+});
+
+test("exports a Datum backup and safely restores allowlisted local data", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("datum-tasks-v1", JSON.stringify([{ id: "task-1", title: "مهمة النسخة", completed: false, priority: "high" }]));
+    localStorage.setItem("datum-quick-notes-v1", "ملاحظة محفوظة");
+  });
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#backup-export").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^datum-backup-.*\\.json$/);
+  await expect(page.locator("#backup-status")).toContainText("تم إنشاء نسخة احتياطية");
+
+  const payload = {
+    format: "datum-backup",
+    schemaVersion: 1,
+    createdAt: "2026-12-10T08:00:00.000Z",
+    app: "Datum",
+    entries: {
+      "datum-tasks-v1": JSON.stringify([{ id: "restored-1", title: "مهمة مستعادة", completed: true, priority: "normal" }]),
+      "datum-quick-notes-v1": "تمت الاستعادة"
+    }
+  };
+  await page.locator("#backup-file").setInputFiles({
+    name: "datum-backup-test.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(payload))
+  });
+  await expect(page.locator("#backup-restore")).toBeEnabled();
+  await expect(page.locator("#backup-preview")).toContainText("نسخة بتاريخ");
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#backup-status")).toContainText("تمت استعادة البيانات");
+  const restored = await page.evaluate(() => ({
+    tasks: JSON.parse(localStorage.getItem("datum-tasks-v1")),
+    notes: localStorage.getItem("datum-quick-notes-v1"),
+    preferences: localStorage.getItem("datum-preferences-v2")
+  }));
+  expect(restored.tasks[0].title).toBe("مهمة مستعادة");
+  expect(restored.notes).toBe("تمت الاستعادة");
+  expect(restored.preferences).toBeNull();
+});
+
+test("rejects backup files containing unknown keys without enabling restore", async ({ page }) => {
+  await page.goto("/");
+  const payload = {
+    format: "datum-backup", schemaVersion: 1, app: "Datum",
+    entries: { "untrusted-key": "do not import" }
+  };
+  await page.locator("#backup-file").setInputFiles({
+    name: "invalid-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(payload))
+  });
+  await expect(page.locator("#backup-restore")).toBeDisabled();
+  await expect(page.locator("#backup-status")).toContainText("مفاتيح غير معروفة");
 });
