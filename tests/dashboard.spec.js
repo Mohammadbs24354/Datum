@@ -525,7 +525,7 @@ test("opens the command center with Ctrl+K and filters navigation commands", asy
   await expect(page.locator("#command-results")).toContainText("محول العملات");
   await expect(page.locator("#command-results")).toContainText("تحديث جميع البيانات");
   await expect(page.locator("#command-results")).toContainText("موجز العالم");
-  await page.locator("#command-results .command-item").click();
+  await page.locator("#command-results .command-item").first().click();
   await expect(page.locator("#command-dialog")).not.toBeVisible();
   await expect(page.locator("#currency")).toBeInViewport();
 });
