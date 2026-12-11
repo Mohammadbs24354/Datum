@@ -52,31 +52,63 @@ class BackupManager {
     if (!payload || payload.format !== "datum-backup" || payload.schemaVersion !== 1 ||
         payload.app !== "Datum" || !payload.entries || typeof payload.entries !== "object" ||
         Array.isArray(payload.entries)) throw new Error("ملف النسخة الاحتياطية غير صالح أو غير مدعوم.");
+    if (payload.createdAt && (typeof payload.createdAt !== "string" || Number.isNaN(Date.parse(payload.createdAt)))) {
+      throw new Error("تاريخ إنشاء النسخة الاحتياطية غير صالح.");
+    }
+
     const keys = Object.keys(payload.entries);
     if (keys.some(key => !DATUM_BACKUP_KEYS.includes(key))) throw new Error("يحتوي الملف على مفاتيح غير معروفة؛ لم يتم استيراد أي بيانات.");
     if (keys.some(key => typeof payload.entries[key] !== "string")) throw new Error("بنية البيانات داخل الملف غير صالحة.");
+
+    const layoutSections = new Set([
+      "world-clock", "meeting-planner", "travel-planner", "weather", "map-section",
+      "currency", "world-news", "world-briefing", "calendar", "date-tools",
+      "productivity", "backup-center"
+    ]);
+
     keys.forEach(key => {
       const raw = payload.entries[key];
       if (key === "datum-quick-notes-v1") {
         if (raw.length > 5000) throw new Error("الملاحظات في النسخة تتجاوز الحد المسموح.");
         return;
       }
+
       let value;
       try { value = JSON.parse(raw); }
       catch { throw new Error("تعذر التحقق من بيانات " + key + "."); }
-      if (key === "datum-tasks-v1" && (!Array.isArray(value) || value.length > 200 ||
-          value.some(task => !task || typeof task.id !== "string" || typeof task.title !== "string" ||
-            typeof task.completed !== "boolean" || !["low", "normal", "high"].includes(task.priority)))) {
-        throw new Error("قائمة المهام في النسخة الاحتياطية غير صالحة.");
+
+      if (key === "datum-tasks-v1") {
+        const ids = new Set();
+        const invalid = !Array.isArray(value) || value.length > 200 || value.some(task => {
+          if (!task || typeof task !== "object" || Array.isArray(task) ||
+              typeof task.id !== "string" || !task.id.trim() || task.id.length > 128 ||
+              ids.has(task.id) || typeof task.title !== "string" || !task.title.trim() ||
+              task.title.length > 500 || typeof task.completed !== "boolean" ||
+              !["low", "normal", "high"].includes(task.priority) ||
+              (task.due !== undefined && task.due !== "" &&
+                (typeof task.due !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.due) ||
+                  Number.isNaN(Date.parse(task.due + "T00:00:00Z"))))) return true;
+          ids.add(task.id);
+          return false;
+        });
+        if (invalid) throw new Error("قائمة المهام في النسخة الاحتياطية غير صالحة.");
       }
-      if (key === "datum-favorite-places-v1" && (!Array.isArray(value) || value.length > 12)) {
+
+      if (key === "datum-favorite-places-v1" && (!Array.isArray(value) || value.length > 12 ||
+          value.some(place => !place || typeof place !== "object" || Array.isArray(place) ||
+            typeof place.name !== "string" || !place.name.trim() || place.name.length > 160 ||
+            !Number.isFinite(place.latitude) || place.latitude < -90 || place.latitude > 90 ||
+            !Number.isFinite(place.longitude) || place.longitude < -180 || place.longitude > 180))) {
         throw new Error("قائمة الأماكن المفضلة في النسخة غير صالحة.");
       }
-      if (key === "datum-preferences-v2" && (!value || typeof value !== "object" ||
+
+      if (key === "datum-preferences-v2" && (!value || typeof value !== "object" || Array.isArray(value) ||
           !["light", "dark"].includes(value.theme) || !["celsius", "fahrenheit"].includes(value.temperatureUnit))) {
         throw new Error("تفضيلات Datum في النسخة غير صالحة.");
       }
-      if (key === "datum-dashboard-layout-v1" && (!value || typeof value !== "object" || Array.isArray(value))) {
+
+      if (key === "datum-dashboard-layout-v1" && (!value || typeof value !== "object" || Array.isArray(value) ||
+          Object.entries(value).some(([section, visible]) => !layoutSections.has(section) || typeof visible !== "boolean"))) {
         throw new Error("تخطيط اللوحة في النسخة غير صالح.");
       }
     });

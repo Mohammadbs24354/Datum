@@ -60,6 +60,21 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("keeps navigation and document structure free from duplicate identifiers and broken targets", async ({ page }) => {
+  await page.goto("/");
+  const audit = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map(element => element.id);
+    const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+    const navTargets = [...document.querySelectorAll(".main-nav .nav-link")].map(link => link.getAttribute("href"));
+    const duplicateNavTargets = [...new Set(navTargets.filter((target, index) => navTargets.indexOf(target) !== index))];
+    const brokenNavTargets = navTargets.filter(target => !target || !document.querySelector(target));
+    return { duplicateIds, duplicateNavTargets, brokenNavTargets };
+  });
+  expect(audit.duplicateIds).toEqual([]);
+  expect(audit.duplicateNavTargets).toEqual([]);
+  expect(audit.brokenNavTargets).toEqual([]);
+});
+
 test("loads the dashboard and renders live-data sections from fixtures", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "لوحة العالم" })).toBeVisible();
@@ -668,6 +683,37 @@ test("exports a Datum backup and safely restores allowlisted local data", async 
   expect(restored.tasks[0].title).toBe("مهمة مستعادة");
   expect(restored.notes).toBe("تمت الاستعادة");
   expect(restored.preferences).toBeNull();
+});
+
+test("rejects malformed backup structures before enabling restore", async ({ page }) => {
+  await page.goto("/");
+  const invalidPayloads = [
+    {
+      format: "datum-backup", schemaVersion: 1, app: "Datum",
+      entries: { "datum-favorite-places-v1": JSON.stringify([{ name: "Bad coordinates", latitude: 120, longitude: 10 }]) }
+    },
+    {
+      format: "datum-backup", schemaVersion: 1, app: "Datum",
+      entries: { "datum-dashboard-layout-v1": JSON.stringify({ "unknown-section": false }) }
+    },
+    {
+      format: "datum-backup", schemaVersion: 1, app: "Datum",
+      entries: { "datum-tasks-v1": JSON.stringify([
+        { id: "duplicate", title: "الأولى", completed: false, priority: "normal" },
+        { id: "duplicate", title: "الثانية", completed: false, priority: "normal" }
+      ]) }
+    }
+  ];
+
+  for (const [index, payload] of invalidPayloads.entries()) {
+    await page.locator("#backup-file").setInputFiles({
+      name: `invalid-structure-${index}.json`,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(payload))
+    });
+    await expect(page.locator("#backup-restore")).toBeDisabled();
+    await expect(page.locator("#backup-status")).toContainText("غير صالحة");
+  }
 });
 
 test("rejects backup files containing unknown keys without enabling restore", async ({ page }) => {
