@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Datum — لوحة معلومات عالمية للوقت والطقس والخرائط والتاريخ والإنتاجية.">
+  <title>Datum — لوحة العالم</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Datum">
+  <link rel="icon" href="assets/datum-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark">D</span><span><strong>Datum</strong><small>WORLD DASHBOARD</small></span></a>
+      <div class="side-label">مساحة العمل</div>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <a class="nav-link active" href="#overview"><span>⌂</span> نظرة عامة</a>
+        <a class="nav-link" href="#world-clock"><span>◷</span> الساعة العالمية</a>
+        <a class="nav-link" href="#meeting-planner"><span>◴</span> مخطط الاجتماعات</a>
+        <a class="nav-link" href="#event-countdown"><span>◉</span> العد التنازلي العالمي</a>
+        <a class="nav-link" href="#travel-planner"><span>✈</span> مخطط السفر</a>
+        <a class="nav-link" href="#weather"><span>☼</span> الطقس</a>
+        <a class="nav-link" href="#map-section"><span>◎</span> الخريطة</a>
+        <a class="nav-link" href="#currency"><span>⇄</span> العملات</a>
+        <a class="nav-link" href="#world-news"><span>▤</span> أخبار العالم</a>
+        <a class="nav-link" href="#world-briefing"><span>✦</span> موجز العالم</a>
+        <a class="nav-link" href="#calendar"><span>▣</span> التقويم والعطلات</a>
+        <a class="nav-link" href="#date-tools"><span>▦</span> أدوات التاريخ</a>
+        <a class="nav-link" href="#productivity"><span>✓</span> الإنتاجية</a>
+        <a class="nav-link" href="#backup-center"><span>◈</span> النسخ الاحتياطي</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="live-indicator"><i></i> الخدمات متصلة</div>
+        <p>بيانات الطقس من Open-Meteo<br>والخرائط من OpenStreetMap.</p>
+        <span class="version">DATUM · الإصدار 5.0</span>
+      </div>
+    </aside>
+
+    <dialog class="customizer-dialog" id="customizer-dialog" aria-labelledby="customizer-title">
+      <form method="dialog" class="customizer-form">
+        <div class="customizer-header"><div><p class="eyebrow">مساحة عملك</p><h2 id="customizer-title">تخصيص لوحة Datum</h2><p>اختر الأقسام التي تريد ظهورها في لوحتك. سيتم حفظ اختيارك على هذا الجهاز.</p></div><button class="dialog-close" value="cancel" aria-label="إغلاق">×</button></div>
+        <div class="customizer-options">
+          <label><input type="checkbox" data-section-toggle="world-clock" checked> الساعة العالمية</label>
+          <label><input type="checkbox" data-section-toggle="meeting-planner" checked> مخطط الاجتماعات</label>
+          <label><input type="checkbox" data-section-toggle="event-countdown" checked> العد التنازلي العالمي</label>
+          <label><input type="checkbox" data-section-toggle="travel-planner" checked> مخطط السفر</label>
+          <label><input type="checkbox" data-section-toggle="weather" checked> الطقس والتوقعات</label>
+          <label><input type="checkbox" data-section-toggle="map-section" checked> الخريطة والأماكن المفضلة</label>
+          <label><input type="checkbox" data-section-toggle="currency" checked> محول العملات</label>
+          <label><input type="checkbox" data-section-toggle="world-news" checked> أخبار العالم</label>
+          <label><input type="checkbox" data-section-toggle="world-briefing" checked> موجز العالم</label>
+          <label><input type="checkbox" data-section-toggle="calendar" checked> التقويم والعطلات</label>
+          <label><input type="checkbox" data-section-toggle="date-tools" checked> أدوات التاريخ</label>
+          <label><input type="checkbox" data-section-toggle="productivity" checked> مركز الإنتاجية</label>
+          <label><input type="checkbox" data-section-toggle="backup-center" checked> مركز النسخ الاحتياطي</label>
+        </div>
+        <div class="customizer-footer"><button type="button" class="reset-layout" id="reset-layout">استعادة الكل</button><button type="submit" class="save-layout" id="save-layout">حفظ التخصيص</button></div>
+        <p id="customizer-status" class="status-message" role="status"></p>
+      </form>
+    </dialog>
+    <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
+      <div class="command-panel">
+        <div class="command-heading"><div><p class="eyebrow">DATUM COMMAND CENTER</p><h2 id="command-title">إلى أين تريد الذهاب؟</h2></div><kbd>ESC</kbd></div>
+        <label class="visually-hidden" for="command-search">ابحث عن قسم أو إجراء</label>
+        <input id="command-search" class="command-search" type="search" placeholder="ابحث عن قسم أو نفّذ أمراً…">
+        <ul id="command-results" class="command-results" aria-label="الأوامر المتاحة"></ul>
+        <div class="command-footer"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> للفتح من أي مكان</span><span>اكتب للبحث · Enter للتنفيذ</span></div>
+      </div>
+    </dialog>
+    <main class="main-content">
+      <header class="topbar">
+        <div><span class="eyebrow">لوحة التحكم</span><h1>لوحة العالم</h1></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label">—</span>
+          <span class="sync-status" id="sync-status" role="status" aria-live="polite">البيانات جاهزة</span>
+          <button class="install-button" id="install-app" type="button" hidden>＋ تثبيت التطبيق</button>
+          <button class="utility-button" id="unit-toggle" type="button" aria-label="تغيير وحدة الحرارة" title="تغيير وحدة الحرارة">°C</button>
+          <button class="utility-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false" title="تبديل المظهر">☾</button>
+          <button class="customize-button" id="open-customizer" type="button">⚙ تخصيص اللوحة</button><button class="command-launcher" id="open-command-center" type="button" aria-label="فتح مركز الأوامر" title="مركز الأوامر · Ctrl+K">⌘ <span>الأوامر</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="refresh-button" type="button" title="تحديث جميع البيانات" aria-label="تحديث جميع البيانات">↻</button>
+          <div class="avatar">D</div>
+        </div>
+      </header>
+
+      <section class="welcome-row" id="overview">
+        <div><p class="eyebrow">مرحباً بك في DATUM</p><h2>العالم بين يديك.</h2><p class="muted">تابع الوقت والطقس والعملات وأخبار العالم واستكشف الأماكن من لوحة واحدة.</p></div>
+        <div class="local-time-card"><span>الوقت المحلي · برلين</span><strong id="local-clock">--:--:--</strong><small id="local-date">جارٍ تحميل التاريخ…</small></div>
+      </section>
+
+      <section class="stats-grid" aria-label="معلومات سريعة">
+        <article class="stat-card"><div class="stat-icon purple">◷</div><span>المناطق الزمنية</span><strong>6 <small>مدن</small></strong><p>تحديث مباشر كل ثانية</p></article>
+        <article class="stat-card"><div class="stat-icon orange">☼</div><span>حالة الطقس</span><strong id="overview-temp">—</strong><p id="overview-weather">بانتظار بيانات الطقس</p></article>
+        <article class="stat-card"><div class="stat-icon blue">◎</div><span>موقع الخريطة</span><strong id="overview-location">برلين</strong><p>يمكنك البحث عن أي مدينة</p></article>
+        <article class="stat-card"><div class="stat-icon green">▦</div><span>التاريخ اليوم</span><strong id="overview-day">—</strong><p id="overview-month">—</p></article>
+      </section>
+
+      <section class="section-block" id="world-clock">
+        <div class="section-heading"><div><p class="eyebrow">الوقت حول العالم</p><h2>الساعة العالمية</h2></div><span class="section-note">توقيت مباشر حسب المنطقة الزمنية</span></div>
+        <div class="clock-grid" id="clock-grid">
+          <article class="clock-card"><span>برلين · ألمانيا</span><strong>--:--:--</strong><small>جارٍ التحميل</small></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="meeting-planner">
+        <div class="section-heading"><div><p class="eyebrow">تعاون بلا حدود</p><h2>مخطط الاجتماعات العالمي</h2></div><span class="section-note">اكتشف أفضل وقت يناسب الطرفين</span></div>
+        <div class="meeting-planner-card">
+          <div class="meeting-planner-intro"><span class="meeting-icon">◷</span><div><h3>متى يكون الجميع متاحاً؟</h3><p>ابحث عن فترات عمل مشتركة بين برلين والمدينة التي تختارها، مع احتساب التوقيت الصيفي تلقائياً.</p></div></div>
+          <div class="meeting-controls">
+            <div><label for="meeting-city">المدينة الأخرى</label><select id="meeting-city">
+              <option value="Europe/London">لندن · المملكة المتحدة</option>
+              <option value="America/New_York" selected>نيويورك · الولايات المتحدة</option>
+              <option value="Asia/Dubai">دبي · الإمارات</option>
+              <option value="Asia/Tokyo">طوكيو · اليابان</option>
+              <option value="Australia/Sydney">سيدني · أستراليا</option>
+              <option value="Africa/Cairo">القاهرة · مصر</option>
+              <option value="Asia/Riyadh">الرياض · السعودية</option>
+              <option value="Europe/Paris">باريس · فرنسا</option>
+            </select></div>
+            <div><label for="meeting-duration">المدة المطلوبة</label><select id="meeting-duration"><option value="30">30 دقيقة</option><option value="60" selected>ساعة واحدة</option><option value="90">90 دقيقة</option><option value="120">ساعتان</option></select></div>
+            <button type="button" class="primary-action" id="meeting-find">ابحث عن أوقات مناسبة</button>
+          </div>
+          <div class="meeting-results" id="meeting-results" aria-live="polite"><p class="muted">اضغط على زر البحث لعرض أفضل الفترات المشتركة خلال الأيام السبعة القادمة.</p></div>
+          <p class="meeting-footnote">ساعات العمل الافتراضية: من الاثنين إلى الجمعة، 09:00–17:00 في كل مدينة. النتائج محسوبة محلياً على جهازك.</p>
+        </div>
+      </section>
+
+            <section class="section-block" id="event-countdown">
+        <div class="section-heading"><div><p class="eyebrow">لحظاتك المهمة حول العالم</p><h2>العد التنازلي العالمي</h2></div><span class="section-note">أحداث محلية · توقيت عالمي · حفظ على جهازك</span></div>
+        <div class="event-countdown-panel">
+          <div class="event-countdown-intro"><span class="event-countdown-icon">◉</span><div><h3>لا تفوّت موعداً مهماً</h3><p>أنشئ عدّاً تنازلياً لرحلة أو اجتماع أو إطلاق مشروع. اختر المنطقة الزمنية التي سيحدث فيها الموعد، وسيحسب Datum الوقت المتبقي بدقة.</p></div></div>
+          <form id="event-form" class="event-form">
+            <div><label for="event-title">اسم الحدث</label><input id="event-title" type="text" maxlength="100" placeholder="مثال: موعد إطلاق المشروع" required></div>
+            <div><label for="event-datetime">التاريخ والوقت المحليان</label><input id="event-datetime" type="datetime-local" required></div>
+            <div><label for="event-timezone">المنطقة الزمنية للحدث</label><select id="event-timezone"></select></div>
+            <button type="submit" class="primary-action">＋ إضافة العد التنازلي</button>
+          </form>
+          <div class="event-toolbar"><span id="event-count">0 أحداث محفوظة</span><div class="event-toolbar-actions"><button type="button" class="secondary-button" id="event-copy">نسخ قائمة الأحداث</button><button type="button" class="secondary-button" id="event-export-ics">تصدير إلى التقويم (.ics)</button></div></div>
+          <div id="event-list" class="event-list" aria-live="polite"><p class="event-empty">أضف حدثك الأول لبدء العد التنازلي.</p></div>
+          <p id="event-status" class="status-message" role="status"></p>
+          <p class="event-footnote">تُحفظ الأحداث محلياً في متصفحك. إذا اخترت وقتاً غير موجود بسبب الانتقال إلى التوقيت الصيفي، سيطلب منك Datum اختيار وقت آخر.</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="travel-planner">
+        <div class="section-heading"><div><p class="eyebrow">من المغادرة حتى التأقلم</p><h2>مخطط السفر وفرق التوقيت</h2></div><span class="section-note">توقيت صيفي · وصول محلي · Jet Lag</span></div>
+        <div class="travel-panel">
+          <div class="travel-intro"><span class="travel-icon">✈</span><div><h3>اعرف توقيت وصولك قبل أن تسافر</h3><p>حوّل موعد المغادرة المحلي إلى توقيت الوصول الحقيقي، واعرف فرق الساعة بين البلدين مع نصائح عملية للتأقلم.</p></div></div>
+          <div class="travel-controls">
+            <div><label for="travel-origin">بلد المغادرة</label><select id="travel-origin"></select></div>
+            <div><label for="travel-destination">الوجهة</label><select id="travel-destination"></select></div>
+            <div><label for="travel-departure">موعد المغادرة المحلي</label><input id="travel-departure" type="datetime-local"></div>
+            <div><label for="travel-duration">مدة الرحلة (ساعات)</label><input id="travel-duration" type="number" min="0.5" max="24" step="0.5" value="5"></div>
+            <button type="button" class="primary-action" id="travel-calculate">احسب الرحلة والتأقلم</button>
+          </div>
+          <div id="travel-results" class="travel-results" aria-live="polite"></div>
+          <div class="travel-result-actions"><button type="button" class="secondary-button" id="travel-copy">نسخ ملخص الرحلة</button><span id="travel-status" class="status-message" role="status"></span></div>
+          <p class="travel-footnote">الحسابات تستخدم قواعد المناطق الزمنية IANA في المتصفح. تقدير Jet Lag إرشادي مبسط وليس نصيحة طبية.</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="weather">
+        <div class="section-heading"><div><p class="eyebrow">حالة الجو الآن</p><h2>الطقس والتوقعات</h2></div><span class="section-note">مصدر البيانات: Open-Meteo</span></div>
+        <div class="weather-layout">
+          <article class="weather-main-card">
+            <div class="weather-card-top"><div><span class="weather-location-label">الطقس في</span><h3 id="weather-city">برلين، ألمانيا</h3></div><span class="weather-symbol" id="weather-symbol">☀</span></div>
+            <div class="temperature-line"><strong id="current-temp">--°</strong><div><b id="weather-description">جارٍ تحميل الطقس…</b><span id="feels-like">الإحساس: —</span></div></div>
+            <div class="weather-details"><div><span>الرطوبة</span><b id="humidity">—</b></div><div><span>الرياح</span><b id="wind-speed">—</b></div><div><span>احتمال المطر</span><b id="rain-chance">—</b></div></div>
+            <div class="sun-times"><div><span>☀ الشروق</span><b id="sunrise-time">—</b></div><div><span>☾ الغروب</span><b id="sunset-time">—</b></div><div><span>مؤشر الأشعة UV</span><b id="uv-index">—</b></div></div>
+          </article>
+          <article class="forecast-card"><div class="forecast-heading"><h3>توقعات الأيام القادمة</h3><span>5 أيام</span></div><div id="forecast-list" class="forecast-list"><p class="muted">جارٍ تحميل التوقعات…</p></div></article>
+        </div>
+        <div class="inline-search weather-search"><label for="weather-search-input">ابحث عن مدينة لعرض طقسها</label><div class="search-control"><input id="weather-search-input" type="search" placeholder="مثال: Cairo, Egypt" autocomplete="off"><button id="weather-search-button" type="button">عرض الطقس</button></div><p id="weather-status" class="status-message" role="status"></p></div>
+      </section>
+
+      <section class="section-block" id="map-section">
+        <div class="section-heading"><div><p class="eyebrow">استكشف الكوكب</p><h2>الخريطة التفاعلية</h2></div><span class="section-note">اضغط على الخريطة لاختيار موقع</span></div>
+        <div class="map-toolbar"><div class="search-control map-search"><input id="map-search-input" type="search" placeholder="ابحث عن مدينة أو دولة…" autocomplete="off"><button id="map-search-button" type="button">بحث على الخريطة</button></div><div class="map-actions"><select id="map-style-select" class="map-style-select" aria-label="نوع الخريطة"><option value="street">خريطة الشوارع</option><option value="satellite">قمر صناعي</option><option value="terrain">تضاريس</option></select><button class="secondary-button" id="radar-toggle" type="button" aria-pressed="false">☂ رادار الأمطار</button><button class="secondary-button" id="save-place-button" type="button">＋ حفظ الموقع</button><button class="secondary-button" id="locate-button" type="button">◎ موقعي الحالي</button></div></div>
+        <div id="map" class="map-canvas" aria-label="خريطة تفاعلية للعالم"></div>
+        <div class="map-footer"><div><span class="map-pin"></span><span id="selected-place">الموقع المحدد: برلين، ألمانيا</span></div><span id="coordinates">52.5200° N, 13.4050° E</span></div>
+        <div class="favorites-panel"><div class="favorites-heading"><h3>أماكنك المحفوظة</h3><span>تبقى محفوظة على هذا الجهاز</span></div><div id="favorite-places" class="favorite-places"><p class="favorites-empty">لم تحفظ أي أماكن بعد.</p></div></div>
+        <p id="map-status" class="status-message" role="status"></p>
+      </section>
+
+      <section class="section-block" id="currency">
+        <div class="section-heading"><div><p class="eyebrow">الأسواق العالمية</p><h2>محول العملات</h2></div><span class="section-note">أسعار مرجعية محدثة من Frankfurter</span></div>
+        <div class="currency-layout">
+          <article class="currency-card">
+            <div class="currency-title"><span class="tool-icon">⇄</span><div><h3>حوّل بين العملات</h3><p>اختر العملتين وأدخل المبلغ لمعرفة القيمة التقريبية.</p></div></div>
+            <div class="currency-fields">
+              <div><label for="amount-input">المبلغ</label><input id="amount-input" type="number" min="0" step="any" value="100" inputmode="decimal"></div>
+              <div><label for="from-currency">من</label><select id="from-currency"><option value="EUR">EUR · يورو</option><option value="USD">USD · دولار أمريكي</option><option value="GBP">GBP · جنيه إسترليني</option><option value="AED">AED · درهم إماراتي</option><option value="EGP">EGP · جنيه مصري</option><option value="SAR">SAR · ريال سعودي</option><option value="TRY">TRY · ليرة تركية</option><option value="CHF">CHF · فرنك سويسري</option><option value="JPY">JPY · ين ياباني</option><option value="CAD">CAD · دولار كندي</option></select></div>
+              <button class="swap-button" id="swap-currencies" type="button" aria-label="تبديل العملتين">⇄</button>
+              <div><label for="to-currency">إلى</label><select id="to-currency"><option value="USD">USD · دولار أمريكي</option><option value="EUR">EUR · يورو</option><option value="GBP">GBP · جنيه إسترليني</option><option value="AED">AED · درهم إماراتي</option><option value="EGP">EGP · جنيه مصري</option><option value="SAR">SAR · ريال سعودي</option><option value="TRY">TRY · ليرة تركية</option><option value="CHF">CHF · فرنك سويسري</option><option value="JPY">JPY · ين ياباني</option><option value="CAD">CAD · دولار كندي</option></select></div>
+            </div>
+            <div class="conversion-result"><span>القيمة المحوّلة</span><strong id="conversion-value">—</strong><small id="conversion-rate">جارٍ جلب سعر الصرف…</small></div>
+            <p id="currency-status" class="status-message" role="status"></p>
+          </article>
+          <article class="currency-info-card"><span class="currency-info-icon">↗</span><h3>أسعار مرجعية وليست سعر تنفيذ</h3><p>تعرض Datum أسعار الصرف المرجعية المنشورة عبر Frankfurter. قد تختلف الأسعار الفعلية لدى البنوك وشركات التحويل بسبب الرسوم وفروق الأسعار.</p><div class="rate-meta"><span>المصدر</span><a href="https://www.frankfurter.app/" target="_blank" rel="noopener">Frankfurter API ↗</a></div><div class="rate-meta"><span>التحديث</span><b id="rate-date">—</b></div></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="world-news">
+        <div class="section-heading"><div><p class="eyebrow">آخر المستجدات</p><h2>أخبار العالم</h2></div><span class="section-note">عناوين من مصادر إخبارية عامة</span></div>
+        <div class="news-toolbar"><div class="search-control news-search"><input id="news-query" type="search" placeholder="ابحث عن موضوع، دولة أو حدث…" value="world"><button id="news-search-button" type="button">بحث</button></div><button class="secondary-button" id="news-refresh" type="button">↻ تحديث الأخبار</button></div>
+        <div id="news-list" class="news-grid"><article class="news-placeholder">جارٍ تحميل الأخبار…</article></div>
+        <p id="news-status" class="status-message" role="status">تُعرض عناوين وروابط خارجية؛ تحقق من المصدر الأصلي للتفاصيل.</p>
+      </section>
+
+      <section class="section-block" id="world-briefing">
+        <div class="section-heading"><div><p class="eyebrow">صورة موحّدة لما يحدث الآن</p><h2>موجز العالم</h2></div><span class="section-note">طقس + أخبار + عملات + توقيت برلين</span></div>
+        <div class="world-briefing-panel">
+          <div class="briefing-toolbar">
+            <div><span class="briefing-kicker">DATUM INTELLIGENCE</span><h3>ملخص يومك في نظرة واحدة</h3><p>يجمع المعلومات التي حمّلتها اللوحة ويعرض إشارات واضحة دون اختلاق توقعات.</p></div>
+            <div class="briefing-actions"><button class="secondary-button" id="briefing-refresh" type="button">↻ تحديث الموجز</button><button class="primary-action" id="briefing-copy" type="button">نسخ التقرير</button></div>
+          </div>
+          <div class="briefing-grid" id="briefing-content" aria-live="polite">
+            <article class="briefing-card briefing-neutral"><h3>جارٍ تجهيز الموجز</h3><p>سيظهر هنا ملخص الطقس والأخبار وأسعار الصرف المتاحة.</p></article>
+          </div>
+          <div class="briefing-footer"><span id="briefing-updated">لم يتم التحديث بعد</span><span id="briefing-status" role="status">يُبنى محلياً من بيانات اللوحة.</span></div>
+        </div>
+      </section>
+
+      <section class="section-block" id="calendar">
+        <div class="section-heading"><div><p class="eyebrow">مناسبات حول العالم</p><h2>التقويم والعطلات الرسمية</h2></div><span class="section-note">اختر الدولة والسنة</span></div>
+        <div class="holiday-panel">
+          <div class="holiday-controls">
+            <div><label for="holiday-country">الدولة</label><select id="holiday-country"><option value="DE" selected>ألمانيا</option><option value="EG">مصر</option><option value="GB">المملكة المتحدة</option><option value="US">الولايات المتحدة</option><option value="FR">فرنسا</option><option value="AE">الإمارات</option><option value="SA">السعودية</option><option value="TR">تركيا</option><option value="JP">اليابان</option><option value="CA">كندا</option></select></div>
+            <div><label for="holiday-year">السنة</label><select id="holiday-year"><option>2026</option><option>2027</option><option>2028</option></select></div>
+            <button class="secondary-button" id="holiday-load" type="button">عرض العطلات</button>
+          </div>
+          <div id="holiday-list" class="holiday-list"><p class="muted">جارٍ تحميل العطلات الرسمية…</p></div>
+          <p id="holiday-status" class="status-message" role="status"></p>
+        </div>
+      </section>
+
+      <section class="section-block date-section" id="date-tools">
+        <div class="section-heading"><div><p class="eyebrow">التخطيط والتنظيم</p><h2>أدوات التاريخ</h2></div><span class="section-note">اختر تاريخاً واحسب المدة</span></div>
+        <div class="date-tools-grid">
+          <article class="tool-card"><div class="tool-card-title"><span class="tool-icon">▦</span><div><h3>مستكشف التاريخ</h3><p>اعرض اليوم واسم الشهر للتاريخ الذي تختاره.</p></div></div><label for="date-picker">اختر التاريخ</label><input id="date-picker" type="date"><div class="date-result" id="date-result">اختر تاريخاً للبدء</div></article>
+          <article class="tool-card"><div class="tool-card-title"><span class="tool-icon">⌛</span><div><h3>حاسبة الأيام</h3><p>احسب عدد الأيام بين تاريخين.</p></div></div><div class="date-range-inputs"><div><label for="date-start">من تاريخ</label><input id="date-start" type="date"></div><div><label for="date-end">إلى تاريخ</label><input id="date-end" type="date"></div></div><div class="date-result" id="days-result">اختر تاريخ البداية والنهاية</div></article>
+        </div>
+      </section>
+
+
+      <section class="section-block" id="productivity">
+        <div class="section-heading"><div><p class="eyebrow">خطط بوضوح وأنجز أكثر</p><h2>مركز الإنتاجية</h2></div><span class="section-note">مهامك وملاحظاتك وتركيزك في مكان واحد</span></div>
+        <div class="productivity-stats" aria-label="ملخص المهام">
+          <article><span>كل المهام</span><strong id="task-total">0</strong></article>
+          <article><span>قيد الإنجاز</span><strong id="task-open">0</strong></article>
+          <article><span>مكتملة</span><strong id="task-completed">0</strong></article>
+          <article><span>نسبة الإنجاز</span><strong id="task-progress">0%</strong></article>
+        </div>
+        <div class="productivity-layout">
+          <article class="productivity-card task-card">
+            <div class="productivity-card-heading"><div><h3>قائمة المهام</h3><p>أنشئ مهاماً وحدد أولوياتها ومواعيدها.</p></div><span class="productivity-icon">✓</span></div>
+            <form id="task-form" class="task-form">
+              <label class="visually-hidden" for="task-title">عنوان المهمة</label>
+              <input id="task-title" type="text" maxlength="120" placeholder="ما الذي تريد إنجازه؟" required>
+              <div class="task-form-row">
+                <label for="task-due">موعد التسليم</label><input id="task-due" type="date">
+                <label for="task-priority">الأولوية</label><select id="task-priority"><option value="normal">عادية</option><option value="high">عالية</option><option value="low">منخفضة</option></select>
+                <button type="submit" class="primary-action">إضافة المهمة</button>
+              </div>
+            </form>
+            <div class="task-toolbar" role="group" aria-label="تصفية المهام">
+              <button type="button" class="task-filter active" data-task-filter="all" aria-pressed="true">الكل</button>
+              <button type="button" class="task-filter" data-task-filter="open" aria-pressed="false">النشطة</button>
+              <button type="button" class="task-filter" data-task-filter="completed" aria-pressed="false">المكتملة</button>
+            </div>
+            <div id="task-list" class="task-list" aria-live="polite"><p class="empty-state">لا توجد مهام بعد. أضف أول مهمة لتبدأ.</p></div>
+            <p id="task-status" class="status-message" role="status"></p>
+          </article>
+          <div class="productivity-side">
+            <article class="productivity-card focus-card">
+              <div class="productivity-card-heading"><div><h3>مؤقت التركيز</h3><p>جلسة تركيز قصيرة بأسلوب Pomodoro.</p></div><span class="productivity-icon">◷</span></div>
+              <div class="focus-mode" id="focus-mode">جلسة تركيز · 25 دقيقة</div>
+              <strong class="focus-time" id="focus-time" role="timer" aria-live="off">25:00</strong>
+              <div class="focus-progress"><span id="focus-progress"></span></div>
+              <div class="focus-controls"><button type="button" id="focus-start" class="primary-action">ابدأ التركيز</button><button type="button" id="focus-reset" class="secondary-button">إعادة ضبط</button></div>
+              <p id="focus-status" class="status-message" role="status">جاهز لجلسة جديدة.</p>
+            </article>
+            <article class="productivity-card notes-card">
+              <div class="productivity-card-heading"><div><h3>الملاحظات السريعة</h3><p>تُحفظ تلقائياً على هذا الجهاز.</p></div><span class="productivity-icon">✎</span></div>
+              <label class="visually-hidden" for="quick-notes">ملاحظاتك</label>
+              <textarea id="quick-notes" rows="7" maxlength="5000" placeholder="اكتب فكرة أو ملاحظة أو شيئاً لا تريد نسيانه…"></textarea>
+              <div class="notes-footer"><span id="notes-count">0 / 5000</span><span id="notes-status" role="status">محفوظة محلياً</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" id="backup-center">
+        <div class="section-heading"><div><p class="eyebrow">بياناتك تحت سيطرتك</p><h2>مركز النسخ الاحتياطي</h2></div><span class="section-note">ملف JSON · محلي · قابل للاستعادة</span></div>
+        <div class="backup-panel">
+          <div class="backup-intro"><span class="backup-icon">◈</span><div><h3>احمِ بيانات لوحة Datum</h3><p>أنشئ نسخة من المهام والملاحظات والمفضلة والتفضيلات وتخطيط اللوحة والأحداث المحفوظة. لا يتم إرسال البيانات إلى أي خادم.</p></div></div>
+          <div class="backup-actions">
+            <button type="button" class="primary-action" id="backup-export">↓ إنشاء نسخة احتياطية</button>
+            <label class="backup-file-label" for="backup-file">اختر ملف نسخة لاستعادته</label>
+            <input id="backup-file" type="file" accept=".json,application/json">
+            <button type="button" class="secondary-button" id="backup-restore" disabled>استعادة البيانات المحددة</button>
+          </div>
+          <div class="backup-preview" id="backup-preview" aria-live="polite">لم يتم اختيار ملف بعد.</div>
+          <p class="backup-warning">تنبيه: الاستعادة تستبدل مجموعات بيانات Datum الحالية على هذا الجهاز. احتفظ بنسخة حديثة قبل الاستعادة.</p>
+          <p id="backup-status" class="status-message" role="status"></p>
+        </div>
+      </section>
+
+      <footer class="footer"><span>© <span id="year-now"></span> Datum. صُمم لاستكشاف العالم.</span><span>الطقس: Open-Meteo · العملات: Frankfurter · الأخبار: GDELT · الخرائط: © OpenStreetMap</span></footer>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/state.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/preferences.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/finance-news.js"></script>
+  <script src="js/dashboard-customizer.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/productivity.js"></script>
+  <script src="js/command-center.js"></script>
+  <script src="js/meeting-planner.js"></script>
+  <script src="js/event-countdown.js"></script>
+  <script src="js/world-briefing.js"></script>
+  <script src="js/travel-planner.js"></script>
+  <script src="js/backup-manager.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
