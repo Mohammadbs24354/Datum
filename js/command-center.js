@@ -8,6 +8,7 @@ class CommandCenter {
       { label: "نظرة عامة", detail: "العودة إلى بداية اللوحة", keywords: "home overview", target: "#overview", type: "section" },
       { label: "الساعة العالمية", detail: "مقارنة الوقت حول العالم", keywords: "time clock zones", target: "#world-clock", type: "section" },
       { label: "مخطط الاجتماعات العالمي", detail: "اعثر على وقت عمل مشترك بين برلين ومدن العالم", keywords: "meeting schedule overlap timezone call time", target: "#meeting-planner", type: "section" },
+      { label: "العد التنازلي العالمي", detail: "تابع الوقت المتبقي لرحلة أو اجتماع أو موعد في أي منطقة زمنية", keywords: "countdown event reminder launch trip deadline timer", target: "#event-countdown", type: "section" },
       { label: "مخطط السفر وفرق التوقيت", detail: "احسب الوصول المحلي واستعد للتأقلم مع Jet Lag", keywords: "travel flight jet lag timezone arrival departure trip", target: "#travel-planner", type: "section" },
       { label: "الطقس والتوقعات", detail: "افتح حالة الطقس", keywords: "weather forecast", target: "#weather", type: "section" },
       { label: "الخريطة التفاعلية", detail: "استكشف الأماكن والمواقع", keywords: "map places location", target: "#map-section", type: "section" },

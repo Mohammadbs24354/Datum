@@ -4,7 +4,8 @@ const DATUM_BACKUP_KEYS = [
   "datum-favorite-places-v1",
   "datum-dashboard-layout-v1",
   "datum-tasks-v1",
-  "datum-quick-notes-v1"
+  "datum-quick-notes-v1",
+  "datum-events-v1"
 ];
 const DATUM_BACKUP_MAX_BYTES = 1024 * 1024;
 
@@ -61,7 +62,7 @@ class BackupManager {
     if (keys.some(key => typeof payload.entries[key] !== "string")) throw new Error("بنية البيانات داخل الملف غير صالحة.");
 
     const layoutSections = new Set([
-      "world-clock", "meeting-planner", "travel-planner", "weather", "map-section",
+      "world-clock", "meeting-planner", "event-countdown", "travel-planner", "weather", "map-section",
       "currency", "world-news", "world-briefing", "calendar", "date-tools",
       "productivity", "backup-center"
     ]);
@@ -109,6 +110,22 @@ class BackupManager {
       if (key === "datum-preferences-v2" && (!value || typeof value !== "object" || Array.isArray(value) ||
           !["light", "dark"].includes(value.theme) || !["celsius", "fahrenheit"].includes(value.temperatureUnit))) {
         throw new Error("تفضيلات Datum في النسخة غير صالحة.");
+      }
+
+      if (key === "datum-events-v1") {
+        const ids = new Set();
+        if (!Array.isArray(value) || value.length > 50 || value.some(event => {
+          let validZone = false;
+          try { new Intl.DateTimeFormat("en", { timeZone: event?.zone }).format(new Date()); validZone = true; }
+          catch { validZone = false; }
+          const timestamp = event && typeof event.at === "string" ? Date.parse(event.at) : NaN;
+          if (!event || typeof event !== "object" || Array.isArray(event) ||
+              typeof event.id !== "string" || !event.id.trim() || event.id.length > 128 ||
+              ids.has(event.id) || typeof event.title !== "string" || !event.title.trim() ||
+              event.title.length > 100 || !validZone || typeof event.at !== "string" ||
+              Number.isNaN(timestamp) || !Number.isFinite(new Date(timestamp).getTime())) return true;
+          ids.add(event.id); return false;
+        })) throw new Error("قائمة الأحداث في النسخة الاحتياطية غير صالحة.");
       }
 
       if (key === "datum-dashboard-layout-v1" && (!value || typeof value !== "object" || Array.isArray(value) ||

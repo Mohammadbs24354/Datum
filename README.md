@@ -11,6 +11,7 @@ Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and Ja
 
 - Live world clocks for Berlin, London, New York, Dubai, Tokyo and Sydney.
 - Global meeting planner that finds shared weekday business hours between Berlin and eight international time zones, with daylight-saving changes handled by IANA timezone data.
+- Global event countdowns for trips, meetings and launches across 18 time zones. Events are stored locally, sorted by their real instant, and reject nonexistent local times during daylight-saving transitions.
 - Travel planner for 14 international time zones, converting local departure to destination arrival and estimating jet-lag intensity with practical adjustment guidance.
 - Local backup and restore for Datum tasks, notes, favorites, preferences and dashboard layout. Backup files are validated before import and never uploaded to a server.
 - World briefing that combines the dashboard's loaded weather, news headlines, exchange-rate reference and Berlin local time into a copyable, transparent snapshot. It runs locally and does not claim AI-generated analysis.
@@ -124,9 +125,13 @@ The meeting planner searches the next seven days in 15-minute increments for per
 
 Choose origin and destination time zones, a local departure date/time, and flight duration. Datum converts the departure to an absolute instant and calculates arrival in the destination's local time, including daylight-saving transitions. It provides a simple time-difference severity estimate and practical sleep/light/hydration suggestions. The estimate is informational, not medical advice.
 
+## Global event countdowns
+
+Create up to 50 named events using the local date and time in a selected IANA time zone. Datum converts that wall-clock time to an absolute instant, updates a live days/hours/minutes/seconds countdown, persists events locally and allows copying or deleting them. Nonexistent daylight-saving local times and past dates are rejected.
+
 ## Backup and restore
 
-The backup center exports only known Datum-owned local-storage keys: preferences, saved places, dashboard layout, tasks and quick notes. It does not read unrelated browser storage or send the file anywhere. Before restore, the JSON format, schema version, allowed keys, size and supported data structures are validated. Restoring replaces the supported Datum data on the current device; reload the page after a successful restore.
+The backup center exports only known Datum-owned local-storage keys: preferences, saved places, dashboard layout, tasks, quick notes and global countdown events. It does not read unrelated browser storage or send the file anywhere. Before restore, the JSON format, schema version, allowed keys, size and supported data structures are validated. Restoring replaces the supported Datum data on the current device; reload the page after a successful restore.
 
 
 ## Publish with GitHub Pages

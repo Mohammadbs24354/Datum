@@ -11,6 +11,7 @@ class DatumApplication {
     this.productivity = productivityManager;
     this.commandCenter = commandCenter;
     this.meetingPlanner = meetingPlanner;
+    this.eventCountdown = eventCountdown;
     this.worldBriefing = worldBriefing;
     this.travelPlanner = travelPlanner;
     this.backupManager = backupManager;
@@ -57,6 +58,7 @@ class DatumApplication {
     this.bindEvents();
     this.commandCenter.init();
     this.meetingPlanner.init();
+    this.eventCountdown.init();
     this.worldBriefing.init();
     this.travelPlanner.init();
     this.backupManager.init();

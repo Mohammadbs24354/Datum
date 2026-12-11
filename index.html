@@ -26,6 +26,7 @@
         <a class="nav-link active" href="#overview"><span>⌂</span> نظرة عامة</a>
         <a class="nav-link" href="#world-clock"><span>◷</span> الساعة العالمية</a>
         <a class="nav-link" href="#meeting-planner"><span>◴</span> مخطط الاجتماعات</a>
+        <a class="nav-link" href="#event-countdown"><span>◉</span> العد التنازلي العالمي</a>
         <a class="nav-link" href="#travel-planner"><span>✈</span> مخطط السفر</a>
         <a class="nav-link" href="#weather"><span>☼</span> الطقس</a>
         <a class="nav-link" href="#map-section"><span>◎</span> الخريطة</a>
@@ -50,6 +51,7 @@
         <div class="customizer-options">
           <label><input type="checkbox" data-section-toggle="world-clock" checked> الساعة العالمية</label>
           <label><input type="checkbox" data-section-toggle="meeting-planner" checked> مخطط الاجتماعات</label>
+          <label><input type="checkbox" data-section-toggle="event-countdown" checked> العد التنازلي العالمي</label>
           <label><input type="checkbox" data-section-toggle="travel-planner" checked> مخطط السفر</label>
           <label><input type="checkbox" data-section-toggle="weather" checked> الطقس والتوقعات</label>
           <label><input type="checkbox" data-section-toggle="map-section" checked> الخريطة والأماكن المفضلة</label>
@@ -130,7 +132,24 @@
         </div>
       </section>
 
-            <section class="section-block" id="travel-planner">
+            <section class="section-block" id="event-countdown">
+        <div class="section-heading"><div><p class="eyebrow">لحظاتك المهمة حول العالم</p><h2>العد التنازلي العالمي</h2></div><span class="section-note">أحداث محلية · توقيت عالمي · حفظ على جهازك</span></div>
+        <div class="event-countdown-panel">
+          <div class="event-countdown-intro"><span class="event-countdown-icon">◉</span><div><h3>لا تفوّت موعداً مهماً</h3><p>أنشئ عدّاً تنازلياً لرحلة أو اجتماع أو إطلاق مشروع. اختر المنطقة الزمنية التي سيحدث فيها الموعد، وسيحسب Datum الوقت المتبقي بدقة.</p></div></div>
+          <form id="event-form" class="event-form">
+            <div><label for="event-title">اسم الحدث</label><input id="event-title" type="text" maxlength="100" placeholder="مثال: موعد إطلاق المشروع" required></div>
+            <div><label for="event-datetime">التاريخ والوقت المحليان</label><input id="event-datetime" type="datetime-local" required></div>
+            <div><label for="event-timezone">المنطقة الزمنية للحدث</label><select id="event-timezone"></select></div>
+            <button type="submit" class="primary-action">＋ إضافة العد التنازلي</button>
+          </form>
+          <div class="event-toolbar"><span id="event-count">0 أحداث محفوظة</span><button type="button" class="secondary-button" id="event-copy">نسخ قائمة الأحداث</button></div>
+          <div id="event-list" class="event-list" aria-live="polite"><p class="event-empty">أضف حدثك الأول لبدء العد التنازلي.</p></div>
+          <p id="event-status" class="status-message" role="status"></p>
+          <p class="event-footnote">تُحفظ الأحداث محلياً في متصفحك. إذا اخترت وقتاً غير موجود بسبب الانتقال إلى التوقيت الصيفي، سيطلب منك Datum اختيار وقت آخر.</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="travel-planner">
         <div class="section-heading"><div><p class="eyebrow">من المغادرة حتى التأقلم</p><h2>مخطط السفر وفرق التوقيت</h2></div><span class="section-note">توقيت صيفي · وصول محلي · Jet Lag</span></div>
         <div class="travel-panel">
           <div class="travel-intro"><span class="travel-icon">✈</span><div><h3>اعرف توقيت وصولك قبل أن تسافر</h3><p>حوّل موعد المغادرة المحلي إلى توقيت الوصول الحقيقي، واعرف فرق الساعة بين البلدين مع نصائح عملية للتأقلم.</p></div></div>
@@ -281,7 +300,7 @@
       <section class="section-block" id="backup-center">
         <div class="section-heading"><div><p class="eyebrow">بياناتك تحت سيطرتك</p><h2>مركز النسخ الاحتياطي</h2></div><span class="section-note">ملف JSON · محلي · قابل للاستعادة</span></div>
         <div class="backup-panel">
-          <div class="backup-intro"><span class="backup-icon">◈</span><div><h3>احمِ بيانات لوحة Datum</h3><p>أنشئ نسخة من المهام والملاحظات والمفضلة والتفضيلات وتخطيط اللوحة. لا يتم إرسال البيانات إلى أي خادم.</p></div></div>
+          <div class="backup-intro"><span class="backup-icon">◈</span><div><h3>احمِ بيانات لوحة Datum</h3><p>أنشئ نسخة من المهام والملاحظات والمفضلة والتفضيلات وتخطيط اللوحة والأحداث المحفوظة. لا يتم إرسال البيانات إلى أي خادم.</p></div></div>
           <div class="backup-actions">
             <button type="button" class="primary-action" id="backup-export">↓ إنشاء نسخة احتياطية</button>
             <label class="backup-file-label" for="backup-file">اختر ملف نسخة لاستعادته</label>
@@ -310,6 +329,7 @@
   <script src="js/productivity.js"></script>
   <script src="js/command-center.js"></script>
   <script src="js/meeting-planner.js"></script>
+  <script src="js/event-countdown.js"></script>
   <script src="js/world-briefing.js"></script>
   <script src="js/travel-planner.js"></script>
   <script src="js/backup-manager.js"></script>

@@ -375,7 +375,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v7");
+  expect(workerSource).toContain("datum-shell-v8");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -506,6 +506,7 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     productivity: window.datumApp?.productivity?.constructor?.name,
     commandCenter: window.datumApp?.commandCenter?.constructor?.name,
     meetingPlanner: window.datumApp?.meetingPlanner?.constructor?.name,
+    eventCountdown: window.datumApp?.eventCountdown?.constructor?.name,
     worldBriefing: window.datumApp?.worldBriefing?.constructor?.name,
     travelPlanner: window.datumApp?.travelPlanner?.constructor?.name,
     backupManager: window.datumApp?.backupManager?.constructor?.name
@@ -522,6 +523,7 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
     productivity: "ProductivityManager",
     commandCenter: "CommandCenter",
     meetingPlanner: "MeetingPlanner",
+    eventCountdown: "EventCountdown",
     worldBriefing: "WorldBriefing",
     travelPlanner: "TravelPlanner",
     backupManager: "BackupManager"
@@ -529,6 +531,56 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
   expect(pageErrors).toEqual([]);
 });
 
+
+test("creates, counts, removes and persists a global event countdown", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#event-count")).toContainText("0");
+  await page.locator("#event-title").fill("إطلاق Datum");
+  await page.locator("#event-datetime").fill("2030-06-15T12:30");
+  await page.locator("#event-timezone").selectOption("Asia/Tokyo");
+  await page.locator("#event-form button[type=submit]").click();
+  await expect(page.locator("#event-list .event-card")).toHaveCount(1);
+  await expect(page.locator("#event-list .event-card h3")).toHaveText("إطلاق Datum");
+  await expect(page.locator("#event-list .event-countdown-value")).toBeVisible();
+  await expect(page.locator("#event-count")).toContainText("1");
+  await page.reload();
+  await expect(page.locator("#event-list .event-card h3")).toHaveText("إطلاق Datum");
+  await page.locator("#event-list [data-event-remove]").click();
+  await expect(page.locator("#event-list .event-card")).toHaveCount(0);
+  await expect(page.locator("#event-list .event-empty")).toBeVisible();
+});
+
+test("rejects nonexistent daylight-saving local times and past events", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#event-title").fill("وقت غير موجود");
+  await page.locator("#event-datetime").fill("2027-03-28T02:30");
+  await page.locator("#event-timezone").selectOption("Europe/Berlin");
+  await page.locator("#event-form button[type=submit]").click();
+  await expect(page.locator("#event-status")).toContainText("غير موجود");
+  await expect(page.locator("#event-list .event-card")).toHaveCount(0);
+  await page.locator("#event-datetime").fill("2020-01-01T10:00");
+  await page.locator("#event-form button[type=submit]").click();
+  await expect(page.locator("#event-status")).toContainText("المستقبل");
+  await expect(page.locator("#event-list .event-card")).toHaveCount(0);
+});
+
+test("includes saved countdown events in local backups and rejects malformed event data", async ({ page }) => {
+  await page.goto("/");
+  const valid = { format: "datum-backup", schemaVersion: 1, app: "Datum",
+    entries: { "datum-events-v1": JSON.stringify([{ id: "launch-1", title: "إطلاق", zone: "Europe/Berlin", at: "2030-06-15T10:00:00.000Z" }]) } };
+  const invalid = { format: "datum-backup", schemaVersion: 1, app: "Datum",
+    entries: { "datum-events-v1": JSON.stringify([{ id: "bad-1", title: "حدث", zone: "Mars/Olympus", at: "not-a-date" }]) } };
+  const validation = await page.evaluate(({ valid, invalid }) => ({
+    valid: window.datumApp.backupManager.validate(valid).entries["datum-events-v1"] !== undefined,
+    invalidRejected: (() => { try { window.datumApp.backupManager.validate(invalid); return false; } catch { return true; } })()
+  }), { valid, invalid });
+  expect(validation).toEqual({ valid: true, invalidRejected: true });
+  await page.evaluate(() => localStorage.setItem("datum-events-v1", JSON.stringify([
+    { id: "saved-1", title: "حدث محفوظ", zone: "Europe/Berlin", at: "2030-06-15T10:00:00.000Z" }
+  ])));
+  const collected = await page.evaluate(() => window.datumApp.backupManager.collect());
+  expect(JSON.parse(collected["datum-events-v1"])[0].title).toBe("حدث محفوظ");
+});
 
 test("opens the command center with Ctrl+K and filters navigation commands", async ({ page }) => {
   await page.goto("/");
