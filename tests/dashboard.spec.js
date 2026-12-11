@@ -550,6 +550,19 @@ test("creates, counts, removes and persists a global event countdown", async ({ 
   await expect(page.locator("#event-list .event-empty")).toBeVisible();
 });
 
+test("exports saved global countdowns as a calendar import file", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#event-title").fill("موعد مؤتمر Datum");
+  await page.locator("#event-datetime").fill("2030-06-15T12:30");
+  await page.locator("#event-timezone").selectOption("Asia/Tokyo");
+  await page.locator("#event-form button[type=submit]").click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#event-export-ics").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^datum-events-\d{4}-\d{2}-\d{2}\.ics$/);
+  await expect(page.locator("#event-status")).toContainText("ملف تقويم");
+});
+
 test("rejects nonexistent daylight-saving local times and past events", async ({ page }) => {
   await page.goto("/");
   await page.locator("#event-title").fill("وقت غير موجود");

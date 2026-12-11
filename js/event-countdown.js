@@ -112,6 +112,44 @@ class EventCountdown {
     if(!this.persist()){this.events=previous;return;}
     this.status.textContent="تم حذف الحدث.";this.render();
   }
+  escapeIcs(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  }
+  formatIcsDate(date) {
+    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  }
+  exportCalendar() {
+    if (!this.events.length) {
+      this.status.textContent = "لا توجد أحداث لتصديرها إلى التقويم.";
+      return;
+    }
+    const lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Datum//Global Event Countdown//AR",
+      "CALSCALE:GREGORIAN", "METHOD:PUBLISH"
+    ];
+    this.events.forEach(event => {
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:" + this.escapeIcs(event.id + "@datum.local"),
+        "DTSTAMP:" + this.formatIcsDate(new Date()),
+        "DTSTART:" + this.formatIcsDate(new Date(event.at)),
+        "SUMMARY:" + this.escapeIcs(event.title),
+        "DESCRIPTION:" + this.escapeIcs("Datum event · " + event.zone),
+        "END:VEVENT"
+      );
+    });
+    lines.push("END:VCALENDAR");
+    const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "datum-events-" + new Date().toISOString().slice(0, 10) + ".ics";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.status.textContent = "تم تجهيز ملف تقويم يحتوي على " + this.events.length + " أحداث. افتحه لاستيراد المواعيد.";
+  }
   async copy() {
     if(!this.events.length){this.status.textContent="لا توجد أحداث لنسخها.";return;}
     const value=this.events.map(event=>event.title+" — "+this.formatEventDate(event)+" ("+event.zone+")").join("\n");
@@ -123,6 +161,7 @@ class EventCountdown {
     this.form.addEventListener("submit",event=>this.add(event));
     this.list.addEventListener("click",event=>{const button=event.target.closest("[data-event-remove]");if(button)this.remove(button.dataset.eventRemove);});
     document.getElementById("event-copy").addEventListener("click",()=>this.copy());
+    document.getElementById("event-export-ics").addEventListener("click",()=>this.exportCalendar());
     this.render();window.setInterval(()=>this.render(),1000);
   }
 }

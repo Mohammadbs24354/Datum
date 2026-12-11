@@ -127,7 +127,7 @@ Choose origin and destination time zones, a local departure date/time, and fligh
 
 ## Global event countdowns
 
-Create up to 50 named events using the local date and time in a selected IANA time zone. Datum converts that wall-clock time to an absolute instant, updates a live days/hours/minutes/seconds countdown, persists events locally and allows copying or deleting them. Nonexistent daylight-saving local times and past dates are rejected.
+Create up to 50 named events using the local date and time in a selected IANA time zone. Datum converts that wall-clock time to an absolute instant, updates a live days/hours/minutes/seconds countdown, persists events locally, allows copying or deleting them, and exports an `.ics` calendar file for importing into common calendar apps. Nonexistent daylight-saving local times and past dates are rejected.
 
 ## Backup and restore
 
