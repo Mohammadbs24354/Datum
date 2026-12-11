@@ -80,14 +80,18 @@ class BackupManager {
       if (key === "datum-tasks-v1") {
         const ids = new Set();
         const invalid = !Array.isArray(value) || value.length > 200 || value.some(task => {
+          const hasDueDate = task?.due !== undefined && task.due !== "";
+          const dueDate = hasDueDate && typeof task.due === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(task.due)
+            ? new Date(task.due + "T00:00:00Z")
+            : null;
           if (!task || typeof task !== "object" || Array.isArray(task) ||
               typeof task.id !== "string" || !task.id.trim() || task.id.length > 128 ||
               ids.has(task.id) || typeof task.title !== "string" || !task.title.trim() ||
               task.title.length > 500 || typeof task.completed !== "boolean" ||
               !["low", "normal", "high"].includes(task.priority) ||
-              (task.due !== undefined && task.due !== "" &&
-                (typeof task.due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(task.due) ||
-                  Number.isNaN(Date.parse(task.due + "T00:00:00Z"))))) return true;
+              (hasDueDate && (!dueDate || Number.isNaN(dueDate.getTime()) ||
+                dueDate.toISOString().slice(0, 10) !== task.due))) return true;
           ids.add(task.id);
           return false;
         });
