@@ -86,7 +86,7 @@ class BackupManager {
               task.title.length > 500 || typeof task.completed !== "boolean" ||
               !["low", "normal", "high"].includes(task.priority) ||
               (task.due !== undefined && task.due !== "" &&
-                (typeof task.due !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(task.due) ||
+                (typeof task.due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(task.due) ||
                   Number.isNaN(Date.parse(task.due + "T00:00:00Z"))))) return true;
           ids.add(task.id);
           return false;

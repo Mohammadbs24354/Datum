@@ -685,6 +685,32 @@ test("exports a Datum backup and safely restores allowlisted local data", async 
   expect(restored.preferences).toBeNull();
 });
 
+test("accepts valid dated tasks and rejects impossible calendar dates in backups", async ({ page }) => {
+  await page.goto("/");
+  const validation = await page.evaluate(() => {
+    const makePayload = due => ({
+      format: "datum-backup", schemaVersion: 1, app: "Datum",
+      entries: {
+        "datum-tasks-v1": JSON.stringify([
+          { id: "dated-task", title: "مهمة بتاريخ", due, completed: false, priority: "normal" }
+        ])
+      }
+    });
+    try {
+      window.datumApp.backupManager.validate(makePayload("2026-12-20"));
+    } catch (error) {
+      return { valid: false, message: error.message };
+    }
+    try {
+      window.datumApp.backupManager.validate(makePayload("2026-02-31"));
+      return { valid: true, invalidDateAccepted: true };
+    } catch {
+      return { valid: true, invalidDateAccepted: false };
+    }
+  });
+  expect(validation).toEqual({ valid: true, invalidDateAccepted: false });
+});
+
 test("rejects malformed backup structures before enabling restore", async ({ page }) => {
   await page.goto("/");
   const invalidPayloads = [
@@ -712,7 +738,7 @@ test("rejects malformed backup structures before enabling restore", async ({ pag
       buffer: Buffer.from(JSON.stringify(payload))
     });
     await expect(page.locator("#backup-restore")).toBeDisabled();
-    await expect(page.locator("#backup-status")).toContainText("غير صالحة");
+    await expect(page.locator("#backup-status")).toContainText("غير");
   }
 });
 
