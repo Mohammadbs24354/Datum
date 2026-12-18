@@ -27,7 +27,7 @@ async fetchWeather(latitude, longitude, placeName) {
     if (requestId !== weatherRequestId) return;
     if (!this.validateWeatherPayload(data)) throw new Error("استجابة خدمة الطقس غير مكتملة أو غير صالحة.");
     DataFreshness.write("weather:" + latitude.toFixed(3) + ":" + longitude.toFixed(3), { payload: data, placeName });
-    this.renderWeather(data, placeName, "تم تحديث الطقس بنجاح.");
+    this.renderWeather(data, placeName, "تم تحديث الطقس بنجاح. " + DataFreshness.updatedAtLabel());
     return;
   } catch (error) {
     if (requestId !== weatherRequestId) return;
