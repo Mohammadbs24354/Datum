@@ -410,3 +410,18 @@ button,input,select,textarea{max-width:100%}
 .page-intro p:last-child{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
 .main-nav .nav-link[aria-current="page"]{background:#252f47;color:#fff;box-shadow:inset -3px 0 #8b7fff}
 @media(max-width:760px){.main-nav .nav-link{min-width:76px;flex:0 0 auto}.page-intro{padding:16px;margin-bottom:20px}.page-intro h2{font-size:18px}}
+
+/* Multi-city weather watchlist */
+.city-watchlist-panel{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.city-watchlist-form{max-width:620px}.city-watchlist-form>label{display:block;margin-bottom:9px;font-weight:700;font-size:12px}
+.city-watchlist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.city-watch-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.city-watch-card-header,.city-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.city-watch-card-header h3{margin:0;font-size:13px;overflow-wrap:anywhere}
+.city-watch-card button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:10px;cursor:pointer}
+.city-watch-card .city-remove{color:#b44343}
+.city-card-summary{display:flex;align-items:center;gap:10px;margin:17px 0 8px}
+.city-card-symbol{font-size:30px}.city-card-temp{font-size:30px;line-height:1;font-weight:700}.city-card-description{font-size:11px;color:var(--muted)}
+.city-card-details{font-size:11px;color:var(--muted);margin:0 0 14px}
+.city-card-footer{padding-top:10px;border-top:1px solid var(--line)}.city-card-status{font-size:9px;color:var(--muted);line-height:1.6}
+.city-watchlist-empty{grid-column:1/-1;color:var(--muted);font-size:12px;text-align:center;padding:18px}
