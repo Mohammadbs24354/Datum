@@ -85,6 +85,7 @@ class CityWatchlist {
       if (!weatherService.validateWeatherPayload(payload)) throw new Error("بيانات الطقس المستلمة غير مكتملة.");
       DataFreshness.write(key, { payload, cityName: city.name });
       this.renderCard(city, payload, DataFreshness.updatedAtLabel());
+      await this.refreshAirQuality(city);
     } catch (error) {
       const cached = DataFreshness.read(key);
       if (cached?.data?.payload && weatherService.validateWeatherPayload(cached.data.payload)) {
@@ -96,6 +97,55 @@ class CityWatchlist {
       }
       if (!quiet) this.status.textContent = "تعذر تحديث " + city.name + "؛ نعرض آخر بيانات محفوظة إن توفرت.";
     }
+  }
+
+  async refreshAirQuality(city) {
+    const key = "city-air-quality:" + city.latitude.toFixed(3) + ":" + city.longitude.toFixed(3);
+    const card = this.grid.querySelector('[data-city-card="' + city.id + '"]');
+    const target = card?.querySelector(".city-card-air");
+    if (!target) return;
+    target.textContent = "جودة الهواء: جارٍ التحديث…";
+    try {
+      const url = new URL("https://air-quality-api.open-meteo.com/v1/air-quality");
+      url.search = new URLSearchParams({
+        latitude: city.latitude, longitude: city.longitude,
+        current: "european_aqi,pm2_5,pm10", timezone: "auto"
+      }).toString();
+      const response = await fetchWithRetry(url);
+      if (!response.ok) throw new Error("تعذر جلب جودة الهواء.");
+      const payload = await response.json();
+      const current = payload?.current;
+      const valid = current && Number.isFinite(current.european_aqi) &&
+        current.european_aqi >= 0 && current.european_aqi <= 500 &&
+        Number.isFinite(current.pm2_5) && current.pm2_5 >= 0 && current.pm2_5 <= 1000 &&
+        Number.isFinite(current.pm10) && current.pm10 >= 0 && current.pm10 <= 1000;
+      if (!valid) throw new Error("بيانات جودة الهواء غير مكتملة أو غير صالحة.");
+      DataFreshness.write(key, { current });
+      this.renderAirQuality(city, current, DataFreshness.updatedAtLabel());
+    } catch (error) {
+      const cached = DataFreshness.read(key);
+      if (cached?.data?.current) {
+        this.renderAirQuality(city, cached.data.current, DataFreshness.label(cached.savedAt) + " · محفوظة");
+      } else {
+        const currentTarget = this.grid.querySelector('[data-city-card="' + city.id + '"] .city-card-air');
+        if (currentTarget) currentTarget.textContent = "جودة الهواء غير متاحة حالياً.";
+      }
+    }
+  }
+
+  renderAirQuality(city, current, freshness) {
+    const target = this.grid.querySelector('[data-city-card="' + city.id + '"] .city-card-air');
+    if (!target) return;
+    const aqi = Math.round(current.european_aqi);
+    let level = "جيدة";
+    if (aqi > 20) level = "مقبولة";
+    if (aqi > 40) level = "متوسطة";
+    if (aqi > 60) level = "سيئة";
+    if (aqi > 80) level = "سيئة جداً";
+    if (aqi > 100) level = "شديدة السوء";
+    target.textContent = "جودة الهواء: " + level + " · AQI " + aqi +
+      " · PM2.5 " + current.pm2_5.toFixed(1) + " · PM10 " + current.pm10.toFixed(1) +
+      " µg/m³ · " + freshness;
   }
 
   renderCard(city, payload, freshness) {
@@ -149,11 +199,12 @@ class CityWatchlist {
       const desc = document.createElement("span"); desc.className = "city-card-description"; desc.textContent = "جارٍ تحميل الطقس";
       summary.append(symbol, temp, desc);
       const details = document.createElement("p"); details.className = "city-card-details"; details.textContent = "—";
+      const air = document.createElement("p"); air.className = "city-card-air"; air.textContent = "جودة الهواء: جارٍ التحميل…";
       const footer = document.createElement("div"); footer.className = "city-card-footer";
       const status = document.createElement("small"); status.className = "city-card-status"; status.textContent = "لم يتم التحديث بعد";
       const refresh = document.createElement("button"); refresh.type = "button"; refresh.dataset.cityAction = "refresh";
       refresh.dataset.cityId = city.id; refresh.textContent = "تحديث";
-      footer.append(status, refresh); card.append(header, summary, details, footer); this.grid.append(card);
+      footer.append(status, refresh); card.append(header, summary, details, air, footer); this.grid.append(card);
     });
   }
 }

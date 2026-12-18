@@ -40,6 +40,9 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://api.open-meteo.com/v1/forecast**", route =>
     route.fulfill({ json: weatherFixture })
   );
+  await page.route("https://air-quality-api.open-meteo.com/v1/air-quality**", route =>
+    route.fulfill({ json: { current: { european_aqi: 24, pm2_5: 5.2, pm10: 9.1 } } })
+  );
   await page.route("https://geocoding-api.open-meteo.com/**", route =>
     route.fulfill({ json: { results: [{ name: "القاهرة", admin1: "القاهرة", country: "مصر", latitude: 30.0444, longitude: 31.2357 }] } })
   );
@@ -94,6 +97,8 @@ test("adds, refreshes and removes cities in the local weather watchlist", async 
   await expect(card.locator("h3")).toContainText("القاهرة");
   await expect(card.locator(".city-card-temp")).toHaveText("18°");
   await expect(card.locator(".city-card-details")).toContainText("العظمى 19°");
+  await expect(card.locator(".city-card-air")).toContainText("AQI 24");
+  await expect(card.locator(".city-card-air")).toContainText("PM2.5 5.2");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("datum-city-watchlist-v1") || "[]").length)).toBe(1);
   await page.reload();
   await expect(page.locator(".city-watch-card")).toHaveCount(1);
@@ -467,7 +472,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v13");
+  expect(workerSource).toContain("datum-shell-v15");
   expect(workerSource).toContain("cache.put(request, copy)");
   expect(workerSource).toContain("caches.match(request)");
 

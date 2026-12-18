@@ -20,7 +20,7 @@ Datum is organized into five independent documents connected by a shared respons
 - Local backup and restore for Datum tasks, notes, favorites, preferences and dashboard layout. Backup files are validated before import and never uploaded to a server.
 - World briefing that combines the dashboard's loaded weather, news headlines, exchange-rate reference and Berlin local time into a copyable, transparent snapshot. It runs locally and does not claim AI-generated analysis.
 - Current weather, five-day forecast, sunrise, sunset and daily maximum UV index.
-- Multi-city weather watchlist for up to eight cities, with independent refresh, saved local results, offline fallback and duplicate detection.
+- Multi-city weather watchlist for up to eight cities, with independent weather and European air-quality readings (AQI, PM2.5 and PM10), separate local caches, offline fallback and duplicate detection.
 - Interactive world map powered by Leaflet and OpenStreetMap, with street, satellite and terrain basemaps.
 - Optional precipitation radar overlay using the latest available RainViewer radar frame.
 - Search for cities, select a point on the map, or use browser geolocation.

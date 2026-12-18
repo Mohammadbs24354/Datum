@@ -425,3 +425,6 @@ button,input,select,textarea{max-width:100%}
 .city-card-details{font-size:11px;color:var(--muted);margin:0 0 14px}
 .city-card-footer{padding-top:10px;border-top:1px solid var(--line)}.city-card-status{font-size:9px;color:var(--muted);line-height:1.6}
 .city-watchlist-empty{grid-column:1/-1;color:var(--muted);font-size:12px;text-align:center;padding:18px}
+
+/* City air-quality metrics */
+.city-card-air{margin:0 0 13px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font-size:10px;line-height:1.8;overflow-wrap:anywhere}
