@@ -932,12 +932,12 @@ test("restores saved news headlines after a provider failure without presenting 
 
 test("does not overwrite a valid currency cache with an invalid provider response", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#convert-button").click();
+  await page.locator("#currency-status").waitFor({ state: "visible" });
   await expect(page.locator("#currency-status")).toContainText("السعر المرجعي بتاريخ");
   await page.route("https://api.frankfurter.app/**", route =>
     route.fulfill({ json: { base: "EUR", date: "not-a-date", rates: { USD: "invalid" } } })
   );
-  await page.locator("#convert-button").click();
+  await page.locator("#amount-input").fill("101");
   await expect(page.locator("#currency-status")).toContainText("بيانات محفوظة على هذا الجهاز");
   await expect(page.locator("#conversion-value")).not.toHaveText("—");
 });
