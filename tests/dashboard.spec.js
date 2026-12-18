@@ -941,3 +941,15 @@ test("does not overwrite a valid currency cache with an invalid provider respons
   await expect(page.locator("#currency-status")).toContainText("بيانات محفوظة");
   await expect(page.locator("#conversion-value")).not.toHaveText("—");
 });
+
+
+test("shows local diagnostics for the four external data providers", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#data-diagnostics")).toBeVisible();
+  await expect(page.locator("#data-diagnostics-list .diagnostic-row")).toHaveCount(4);
+  await expect(page.locator("#data-diagnostics-list")).toContainText("Open-Meteo");
+  await expect(page.locator("#data-diagnostics-list")).toContainText("Frankfurter");
+  await expect(page.locator("#data-diagnostics-list")).toContainText("GDELT");
+  await expect(page.locator("#data-diagnostics-list")).toContainText("Nager.Date");
+  await expect(page.locator("#data-diagnostics")).toContainText("لا يتم إرسال أي قياسات");
+});
