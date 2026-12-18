@@ -61,7 +61,7 @@ renderWeather(data, placeName, statusMessage) {
     document.getElementById("sunrise-time").textContent = solarTime(data.daily.sunrise?.[0]);
     document.getElementById("sunset-time").textContent = solarTime(data.daily.sunset?.[0]);
     document.getElementById("uv-index").textContent = data.daily.uv_index_max?.[0] ?? "—";
-    document.getElementById("overview-weather").textContent = description;
+    const overviewWeather = document.getElementById("overview-weather"); if (overviewWeather) overviewWeather.textContent = description;
     document.getElementById("weather-status").textContent = statusMessage;
 }
 
