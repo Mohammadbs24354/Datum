@@ -11,7 +11,7 @@ async loadHolidays() {
   status.textContent = "";
   const diagnostic = DataDiagnostics.begin("holidays");
   try {
-    const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${encodeURIComponent(year)}/${encodeURIComponent(country)}`);
+    const response = await fetchWithRetry(`https://date.nager.at/api/v3/PublicHolidays/${encodeURIComponent(year)}/${encodeURIComponent(country)}`);
     if (!response.ok) throw new Error("لم تتوفر بيانات العطلات لهذه الدولة والسنة.");
     const holidays = await response.json();
     if (requestId !== holidayRequestId) return;
