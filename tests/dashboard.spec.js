@@ -836,7 +836,7 @@ test("exports RFC-compliant calendar text with escaped Unicode summaries and UTC
   const download = await downloadPromise;
   const filePath = await download.path();
   const calendar = require("fs").readFileSync(filePath, "utf8");
-  const physicalLines = calendar.split("\\r\\n").filter(Boolean);
+  const physicalLines = calendar.split("\r\n").filter(Boolean);
   expect(physicalLines.every(line => Buffer.byteLength(line, "utf8") <= 75)).toBeTruthy();
 
   const unfolded = [];
