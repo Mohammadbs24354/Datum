@@ -1083,6 +1083,7 @@ test("loads destination weather in the integrated travel planner and saves map c
 
 
 test("automatically adds a dated weather note to an itinerary activity by place", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-11-16T10:00:00") });
   await page.route("https://api.open-meteo.com/v1/search**", route =>
     route.fulfill({ json: { results: [{ name: "Rome", admin1: "Lazio", country: "Italy", latitude: 41.9, longitude: 12.5 }] } })
   );

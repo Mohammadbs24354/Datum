@@ -103,7 +103,8 @@ async function syncTripWeather(trip){
     for(const target of targets){
       const offset = tripWeatherDateOffset(target.date);
       const syncKey = target.date + "|" + target.place.toLowerCase();
-      if(target.record.weatherSyncKey === syncKey && target.record.weatherNote) continue;
+      if(target.record.weatherSyncKey === syncKey && target.record.weatherNote &&
+       !target.record.weatherNote.includes("لم تصدر") && !target.record.weatherNote.includes("لم تصبح")) continue;
       if(offset < 0 || offset >= TRIP_WEATHER_FORECAST_DAYS){
         target.record.weatherNote = offset >= TRIP_WEATHER_FORECAST_DAYS
           ? "⏳ لم تصدر توقعات الطقس لهذا التاريخ بعد. سيبحث Datum عنها تلقائياً عندما يدخل التاريخ ضمن نافذة التوقعات (16 يوماً)."

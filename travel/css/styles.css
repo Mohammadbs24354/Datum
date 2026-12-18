@@ -477,3 +477,10 @@ textarea.input{ resize:vertical; min-height:80px; }
 .trip-weather-metric .value{font-size:23px;font-weight:800}
 .trip-weather-status{margin-top:12px;color:var(--text-faint);font-size:13px}
 .trip-weather-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+.activity-weather-note{margin:0 16px 14px;padding:10px 12px;border:1px solid var(--card-border);border-left:3px solid var(--primary);border-radius:9px;background:var(--bg-soft);font-size:12.5px;line-height:1.6;color:var(--text-muted)}
+.activity-weather-note[hidden]{display:none}
+.weather-note-row{padding:10px 0;border-bottom:1px solid var(--card-border)}
+.weather-note-row:last-child{border-bottom:0}
+.weather-note-row strong{font-size:13px}
+.weather-note-row p{margin:5px 0 0;color:var(--text-muted);font-size:13px;line-height:1.6}

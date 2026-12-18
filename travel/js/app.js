@@ -107,6 +107,7 @@ const App = {
       return;
     }
 
+    scheduleTripWeatherSync(trip, 1200);
     const renderFn = Sections[this.currentSection];
     content.innerHTML = '';
     if(renderFn){
