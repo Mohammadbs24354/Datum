@@ -21,6 +21,7 @@ async convertCurrency() {
     return;
   }
   status.textContent = "جارٍ تحديث سعر الصرف…";
+  const diagnostic = DataDiagnostics.begin("currency");
   try {
     const url = new URL("https://api.frankfurter.app/latest");
     url.search = new URLSearchParams({ amount: "1", from, to }).toString();
@@ -36,6 +37,7 @@ async convertCurrency() {
       throw new Error("أعادت خدمة أسعار الصرف بيانات غير مكتملة أو غير صالحة.");
     }
     DataFreshness.write("currency:" + from + ":" + to, { base: from, to, rate, date: data.date });
+    DataDiagnostics.live(diagnostic);
     const converted = amount * rate;
     document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
     document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(rate)} ${to}`;
@@ -50,9 +52,11 @@ async convertCurrency() {
       document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
       document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(saved.rate)} ${to}`;
       document.getElementById("rate-date").textContent = saved.date || "—";
+      DataDiagnostics.cached(diagnostic, error.message);
       status.textContent = DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ السعر المرجعي قديم.";
       return;
     }
+    DataDiagnostics.failed(diagnostic, error.message);
     status.textContent = error.message || "تعذر تحويل العملة.";
   }
 }
@@ -64,6 +68,7 @@ async loadWorldNews() {
   const status = document.getElementById("news-status");
   list.innerHTML = '<article class="news-placeholder">جارٍ البحث عن أحدث الأخبار…</article>';
   status.textContent = "يتم جلب العناوين من GDELT.";
+  const diagnostic = DataDiagnostics.begin("news");
   try {
     const url = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
     url.search = new URLSearchParams({
@@ -88,6 +93,7 @@ async loadWorldNews() {
       return;
     }
     DataFreshness.write("news:" + query.toLowerCase(), { articles });
+    DataDiagnostics.live(diagnostic);
     list.innerHTML = this.renderNewsArticles(articles);
     status.textContent = `تم العثور على ${articles.length} عناوين. الأخبار وروابطها من مصادر خارجية. ` + DataFreshness.updatedAtLabel();
   } catch (error) {
@@ -101,10 +107,12 @@ async loadWorldNews() {
       catch { return false; }
     }).slice(0, 10) : [];
     if (safeArticles.length) {
+      DataDiagnostics.cached(diagnostic, error.message);
       list.innerHTML = this.renderNewsArticles(safeArticles);
       status.textContent = DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ هذه عناوين محفوظة وليست أحدث الأخبار.";
       return;
     }
+    DataDiagnostics.failed(diagnostic, error.message);
     list.innerHTML = '<article class="news-placeholder">تعذر تحميل الأخبار الآن. يمكنك المحاولة مرة أخرى لاحقاً.</article>';
     status.textContent = error.message || "حدث خطأ أثناء تحميل الأخبار.";
   }
