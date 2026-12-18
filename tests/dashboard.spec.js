@@ -421,7 +421,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v9");
+  expect(workerSource).toContain("datum-shell-v10");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
