@@ -1072,6 +1072,7 @@ test("loads destination weather in the integrated travel planner and saves map c
   await page.locator('#destList input[placeholder="Eiffel Tower"]').fill("Colosseum");
   await page.locator('#destList input[placeholder="Paris"]').fill("Rome");
   await page.locator('#destList input[placeholder="France"]').fill("Italy");
+  await page.waitForTimeout(400);
   await page.locator('[data-section="weather"]').click();
   await page.locator("#tripWeatherLoad").click();
   await expect(page.locator("#tripWeatherOutput")).toContainText("18°C");

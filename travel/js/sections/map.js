@@ -104,7 +104,7 @@ Sections.map = function(container, trip){
       if(item.lat == null || item.lng == null){
         if(!auto) continue;
         const q = locationQueryFor(item, kind);
-        const coords = await geocode(q);
+        const coords = await geocodeTripLocation(q);
         if(coords){ item.lat = coords.lat; item.lng = coords.lng; Store.save(); }
         await new Promise(r => setTimeout(r, 1100)); // be polite to Nominatim
       }
