@@ -69,6 +69,7 @@ renderHolidayList(validHolidays, country, year, status, freshness) {
 }
 
 initDateTools() {
+  if (!document.getElementById("date-picker")) return;
   const today = new Date();
   const holidayYearSelect = document.getElementById("holiday-year");
   holidayYearSelect.innerHTML = [0, 1, 2].map(offset => {
