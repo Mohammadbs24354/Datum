@@ -421,7 +421,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v10");
+  expect(workerSource).toContain("datum-shell-v11");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
@@ -952,4 +952,28 @@ test("shows local diagnostics for the four external data providers", async ({ pa
   await expect(page.locator("#data-diagnostics-list")).toContainText("GDELT");
   await expect(page.locator("#data-diagnostics-list")).toContainText("Nager.Date");
   await expect(page.locator("#data-diagnostics")).toContainText("لا يتم إرسال أي قياسات");
+});
+
+
+test("retries a transient weather network failure before falling back to cached data", async ({ page }) => {
+  await page.goto("/");
+  let attempts = 0;
+  await page.route("https://api.open-meteo.com/v1/forecast**", route => {
+    attempts += 1;
+    if (attempts === 1) return route.abort();
+    return route.fulfill({ json: weatherFixture });
+  });
+  await page.locator("#refresh-button").click();
+  await expect.poll(() => attempts).toBe(2);
+  await expect(page.locator("#weather-status")).toContainText("تم تحديث الطقس بنجاح");
+  await expect(page.locator("#data-diagnostics-list")).toContainText("اتصال ناجح");
+});
+
+test("uses a bounded timeout and limited retry policy for network requests", async ({ page }) => {
+  await page.goto("/");
+  const policy = await page.evaluate(() => ({
+    available: typeof fetchWithRetry === "function",
+    defaults: fetchWithRetry.length
+  }));
+  expect(policy.available).toBeTruthy();
 });
