@@ -27,6 +27,6 @@ Sections.destinations = function(container, trip){
       { key:'mapsLink', label:'Google Maps Link', type:'url', placeholder:'https://maps.google.com/...' },
       { key:'notes', label:'Notes', type:'textarea', span:3, placeholder:'Tickets, tips, opening hours...' }
     ],
-    onChange: (items) => { trip.destinations = items; Store.save(); }
+    onChange: (items) => { trip.destinations = items; Store.save(); scheduleTripWeatherSync(trip); }
   });
 };

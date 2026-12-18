@@ -103,6 +103,7 @@ Sections.itinerary = function(container, trip){
       dayEl.querySelector('[data-day-date]').addEventListener('input', (e) => {
         day.date = e.target.value;
         Store.save();
+        scheduleTripWeatherSync(trip);
       });
       dayEl.querySelector('[data-del-day]').addEventListener('click', () => {
         if(confirm(`Delete "${day.dayLabel}" and all its activities?`)){
@@ -120,7 +121,7 @@ Sections.itinerary = function(container, trip){
         showToast('Day duplicated');
       });
       dayEl.querySelector('[data-add-act]').addEventListener('click', () => {
-        day.activities.push({ id: uid(), time:'', destination:'', address:'', description:'', transport:'', cost:'', notes:'' });
+        day.activities.push({ id: uid(), time:'', destination:'', address:'', description:'', transport:'', cost:'', notes:'', weatherNote:'' });
         Store.save();
         renderActivities(day, dayEl);
         refreshDayStats(day, dayEl);
@@ -179,6 +180,7 @@ Sections.itinerary = function(container, trip){
             <button class="icon-btn btn-del-act" title="Delete">🗑</button>
           </div>
           <div class="tl-body">${activityFieldsHtml(act)}</div>
+        <div class="activity-weather-note" data-weather-note-for="${act.id}" ${act.weatherNote ? "" : "hidden"}>${escapeHtml(act.weatherNote || "")}</div>
         </div>
       </div>
     `).join('');
@@ -217,6 +219,7 @@ Sections.itinerary = function(container, trip){
           if(input.dataset.key === 'cost' || input.dataset.key === 'time'){
             refreshDayStats(day, dayEl);
           }
+          if(['destination','address'].includes(input.dataset.key)) scheduleTripWeatherSync(trip);
         }, 250));
       });
     });
@@ -239,4 +242,5 @@ Sections.itinerary = function(container, trip){
   }
 
   renderDays();
+  scheduleTripWeatherSync(trip);
 };

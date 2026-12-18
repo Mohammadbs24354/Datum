@@ -1080,3 +1080,28 @@ test("loads destination weather in the integrated travel planner and saves map c
   await page.locator('[data-section="map"]').click();
   await expect(page.locator("#mapDest")).toContainText("Colosseum");
 });
+
+
+test("automatically adds a dated weather note to an itinerary activity by place", async ({ page }) => {
+  await page.route("https://api.open-meteo.com/v1/search**", route =>
+    route.fulfill({ json: { results: [{ name: "Rome", admin1: "Lazio", country: "Italy", latitude: 41.9, longitude: 12.5 }] } })
+  );
+  await page.route("https://api.open-meteo.com/v1/forecast**", route =>
+    route.fulfill({ json: weatherFixture })
+  );
+  await page.goto("/travel.html");
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Weather-aware trip");
+  await page.locator("#m-country").fill("Italy");
+  await page.locator("#m-save").click();
+  await page.locator('[data-section="itinerary"]').click();
+  await page.locator("#addDayBtn").click();
+  await page.locator("[data-day-date]").fill("2026-11-16");
+  await page.locator("[data-add-act]").click();
+  await page.locator('[data-key="destination"]').fill("Colosseum");
+  await expect(page.locator("[data-weather-note-for]")).toContainText("18°C", { timeout: 10000 });
+  await expect(page.locator("[data-weather-note-for]")).toContainText("Colosseum");
+  await page.locator('[data-section="notes"]').click();
+  await expect(page.locator("#weatherNotesList")).toContainText("Colosseum");
+  await expect(page.locator("#weatherNotesList")).toContainText("18°C");
+});
