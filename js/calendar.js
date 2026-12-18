@@ -9,6 +9,7 @@ async loadHolidays() {
   const status = document.getElementById("holiday-status");
   list.innerHTML = '<p class="muted">جارٍ تحميل العطلات الرسمية…</p>';
   status.textContent = "";
+  const diagnostic = DataDiagnostics.begin("holidays");
   try {
     const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${encodeURIComponent(year)}/${encodeURIComponent(country)}`);
     if (!response.ok) throw new Error("لم تتوفر بيانات العطلات لهذه الدولة والسنة.");
@@ -30,6 +31,7 @@ async loadHolidays() {
       return;
     }
     DataFreshness.write("holidays:" + country + ":" + year, { holidays: validHolidays });
+    DataDiagnostics.live(diagnostic);
     this.renderHolidayList(validHolidays, country, year, status, "fresh");
 
   } catch (error) {
@@ -41,9 +43,11 @@ async loadHolidays() {
       !Number.isNaN(Date.parse(holiday.date + "T00:00:00Z")) &&
       new Date(holiday.date + "T00:00:00Z").toISOString().slice(0, 10) === holiday.date &&
       typeof (holiday.localName || holiday.name) === "string")) {
+      DataDiagnostics.cached(diagnostic, error.message);
       this.renderHolidayList(holidays, country, year, status, DataFreshness.label(cached.savedAt));
       return;
     }
+    DataDiagnostics.failed(diagnostic, error.message);
     list.innerHTML = '<p class="muted">تعذر تحميل بيانات العطلات حالياً.</p>';
     status.textContent = error.message || "حدث خطأ أثناء تحميل التقويم.";
   }
