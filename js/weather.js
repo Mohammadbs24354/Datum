@@ -1,4 +1,14 @@
 class WeatherService {
+validateWeatherPayload(data) {
+  const currentFields = ["temperature_2m", "relative_humidity_2m", "apparent_temperature", "weather_code", "wind_speed_10m"];
+  const dailyFields = ["temperature_2m_max", "temperature_2m_min", "precipitation_probability_max", "uv_index_max"];
+  if (!data || typeof data !== "object" || !data.current || !data.daily) return false;
+  if (!currentFields.every(field => Number.isFinite(data.current[field]))) return false;
+  if (!Array.isArray(data.daily.time) || data.daily.time.length < 1) return false;
+  if (!dailyFields.every(field => Array.isArray(data.daily[field]) && data.daily[field].length >= 1 && Number.isFinite(data.daily[field][0]))) return false;
+  if (!Array.isArray(data.daily.sunrise) || !Array.isArray(data.daily.sunset)) return false;
+  return typeof data.daily.sunrise[0] === "string" && typeof data.daily.sunset[0] === "string";
+}
 async fetchWeather(latitude, longitude, placeName) {
   const requestId = ++weatherRequestId;
   const status = document.getElementById("weather-status");
@@ -15,6 +25,7 @@ async fetchWeather(latitude, longitude, placeName) {
     if (!response.ok) throw new Error("تعذر الاتصال بخدمة الطقس.");
     const data = await response.json();
     if (requestId !== weatherRequestId) return;
+    if (!this.validateWeatherPayload(data)) throw new Error("استجابة خدمة الطقس غير مكتملة أو غير صالحة.");
     const current = data.current;
     latestWeatherPayload = data;
     const [description, symbol] = weatherInfo(current.weather_code);
@@ -46,6 +57,11 @@ async geocode(query) {
   const data = await response.json();
   if (!data.results?.length) throw new Error("لم نعثر على هذه المدينة. جرّب كتابة الاسم بالإنجليزية.");
   const place = data.results[0];
+  if (!place || typeof place.name !== "string" || !place.name.trim() ||
+      !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude) ||
+      place.latitude < -90 || place.latitude > 90 || place.longitude < -180 || place.longitude > 180) {
+    throw new Error("أعادت خدمة البحث إحداثيات غير صالحة لهذا الموقع.");
+  }
   const name = [place.name, place.admin1, place.country].filter((value, index, array) => value && array.indexOf(value) === index).join("، ");
   return { name, latitude: place.latitude, longitude: place.longitude };
 }
