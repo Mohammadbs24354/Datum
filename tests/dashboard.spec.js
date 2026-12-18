@@ -821,3 +821,31 @@ test("rejects backup files containing unknown keys without enabling restore", as
   await expect(page.locator("#backup-restore")).toBeDisabled();
   await expect(page.locator("#backup-status")).toContainText("مفاتيح غير معروفة");
 });
+
+
+test("exports RFC-compliant calendar text with escaped Unicode summaries and UTC instants", async ({ page }) => {
+  await page.goto("/");
+  const title = "مؤتمر,Datum; " + "اختبار".repeat(10);
+  await page.locator("#event-title").fill(title);
+  await page.locator("#event-datetime").fill("2030-06-15T12:30");
+  await page.locator("#event-timezone").selectOption("Asia/Tokyo");
+  await page.locator("#event-form button[type=submit]").click();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#event-export-ics").click();
+  const download = await downloadPromise;
+  const filePath = await download.path();
+  const calendar = require("fs").readFileSync(filePath, "utf8");
+  const physicalLines = calendar.split("\\r\\n").filter(Boolean);
+  expect(physicalLines.every(line => Buffer.byteLength(line, "utf8") <= 75)).toBeTruthy();
+
+  const unfolded = [];
+  for (const line of physicalLines) {
+    if (line.startsWith(" ") && unfolded.length) unfolded[unfolded.length - 1] += line.slice(1);
+    else unfolded.push(line);
+  }
+  expect(unfolded).toContain("BEGIN:VCALENDAR");
+  expect(unfolded).toContain("DTSTART:20300615T033000Z");
+  expect(unfolded).toContain("SUMMARY:" + title.replace(/([,;])/g, "\\\\$1"));
+  expect(unfolded.at(-1)).toBe("END:VCALENDAR");
+});
