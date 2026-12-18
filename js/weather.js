@@ -22,7 +22,7 @@ async fetchWeather(latitude, longitude, placeName) {
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max",
       timezone: "auto", forecast_days: "5"
     }).toString();
-    const response = await fetch(url);
+    const response = await fetchWithRetry(url);
     if (!response.ok) throw new Error("تعذر الاتصال بخدمة الطقس.");
     const data = await response.json();
     if (requestId !== weatherRequestId) return;
