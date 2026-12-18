@@ -315,6 +315,32 @@ test("rejects geocoding results with out-of-range coordinates", async ({ page })
   await expect(page.locator("#weather-city")).not.toContainText("Invalid place");
 });
 
+test("rejects malformed exchange-rate responses", async ({ page }) => {
+  await page.route("https://api.frankfurter.app/**", route =>
+    route.fulfill({ json: { base: "USD", date: "not-a-date", rates: { USD: "110" } } })
+  );
+  await page.goto("/");
+  await expect(page.locator("#currency-status")).toContainText("غير مكتملة أو غير صالحة");
+});
+
+test("rejects malformed news response structures", async ({ page }) => {
+  await page.route("https://api.gdeltproject.org/api/v2/doc/doc**", route =>
+    route.fulfill({ json: { articles: { title: "Not an article list" } } })
+  );
+  await page.goto("/");
+  await expect(page.locator("#news-list .news-placeholder")).toContainText("تعذر تحميل الأخبار");
+  await expect(page.locator("#news-status")).toContainText("استجابة غير صالحة");
+});
+
+test("rejects holiday records with impossible dates", async ({ page }) => {
+  await page.route("https://date.nager.at/api/v3/PublicHolidays/**", route =>
+    route.fulfill({ json: [{ date: "2026-02-31", localName: "تاريخ غير صالح", name: "Invalid date", types: ["Public"] }] })
+  );
+  await page.goto("/");
+  await expect(page.locator("#holiday-list")).toContainText("تعذر تحميل بيانات العطلات");
+  await expect(page.locator("#holiday-status")).toContainText("لا تحتوي على تواريخ أو أسماء صالحة");
+});
+
 test("shows a fallback when the news provider is unavailable", async ({ page }) => {
   await page.route("https://api.gdeltproject.org/api/v2/doc/doc**", route =>
     route.fulfill({ status: 503, body: "Unavailable" })
