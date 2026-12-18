@@ -119,7 +119,6 @@ renderNewsArticles(articles) {
     }).join("");
   }
 }
-}
 
 const financeNewsService = new FinanceNewsService();
 const convertCurrency = (...args) => financeNewsService.convertCurrency(...args);
