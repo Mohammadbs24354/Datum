@@ -106,6 +106,7 @@ class MeetingPlanner {
   }
 
   init() {
+    if (!document.getElementById("meeting-find")) return;
     document.getElementById("meeting-find").addEventListener("click", () => this.render());
     document.getElementById("meeting-city").addEventListener("change", () => this.render());
     document.getElementById("meeting-duration").addEventListener("change", () => this.render());
