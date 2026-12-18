@@ -22,10 +22,14 @@ class DataFreshness {
     } catch { return false; }
   }
 
-  static label(savedAt) {
-    const date = new Date(savedAt);
-    if (!Number.isFinite(date.getTime())) return "بيانات محفوظة على هذا الجهاز";
-    return "بيانات محفوظة على هذا الجهاز — آخر تحديث: " +
+  static updatedAtLabel(timestamp = Date.now()) {
+    const date = new Date(timestamp);
+    if (!Number.isFinite(date.getTime())) return "وقت الاستلام غير متاح";
+    return "آخر استلام ناجح على هذا الجهاز: " +
       new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  }
+
+  static label(savedAt) {
+    return "بيانات محفوظة — " + this.updatedAtLabel(savedAt);
   }
 }
