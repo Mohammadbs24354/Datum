@@ -15,7 +15,6 @@ class DatumApplication {
     this.worldBriefing = worldBriefing;
     this.travelPlanner = travelPlanner;
     this.backupManager = backupManager;
-    this.cityWatchlist = cityWatchlist;
   }
 
   bindEvents() {
@@ -53,7 +52,7 @@ class DatumApplication {
     if(document.getElementById("favorite-places"))initFavorites();
     if(document.getElementById("map"))initMap();
     if(document.getElementById("weather"))fetchWeather(DEFAULT_LOCATION.latitude,DEFAULT_LOCATION.longitude,DEFAULT_LOCATION.name);
-    if(document.getElementById("city-watchlist-form"))this.cityWatchlist.init();
+    if(document.getElementById("city-watchlist-form") && typeof cityWatchlist !== "undefined")cityWatchlist.init();
     if(document.getElementById("amount-input"))convertCurrency();
     if(document.getElementById("news-query"))loadWorldNews();
     if(document.getElementById("holiday-country"))loadHolidays();
