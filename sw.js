@@ -1,7 +1,11 @@
-const CACHE_NAME = "datum-shell-v11";
+const CACHE_NAME = "datum-shell-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./weather.html",
+  "./world.html",
+  "./calendar.html",
+  "./workspace.html",
   "./main.css",
   "./main.js",
   "./js/state.js",
