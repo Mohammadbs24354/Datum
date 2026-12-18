@@ -118,6 +118,25 @@ class EventCountdown {
   formatIcsDate(date) {
     return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   }
+  foldIcsLine(line) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let chunk = "";
+    let octets = 0;
+    for (const character of String(line)) {
+      const size = encoder.encode(character).length;
+      if (octets + size > 75) {
+        chunks.push(chunk);
+        chunk = " " + character;
+        octets = 1 + size;
+      } else {
+        chunk += character;
+        octets += size;
+      }
+    }
+    chunks.push(chunk);
+    return chunks.join("\r\n");
+  }
   exportCalendar() {
     if (!this.events.length) {
       this.status.textContent = "لا توجد أحداث لتصديرها إلى التقويم.";
@@ -139,7 +158,8 @@ class EventCountdown {
       );
     });
     lines.push("END:VCALENDAR");
-    const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    const calendar = lines.map(line => this.foldIcsLine(line)).join("\r\n") + "\r\n";
+    const blob = new Blob([calendar], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
