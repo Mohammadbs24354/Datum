@@ -11,7 +11,7 @@ validateWeatherPayload(data) {
 }
 async fetchWeather(latitude, longitude, placeName) {
   const requestId = ++weatherRequestId;
-  const status = document.getElementById("weather-status");
+  const status = document.getElementById("weather-status"); if (!status) return;
   status.textContent = "جارٍ جلب بيانات الطقس…";
   const diagnostic = DataDiagnostics.begin("weather");
   try {
@@ -42,7 +42,7 @@ async fetchWeather(latitude, longitude, placeName) {
     }
     DataDiagnostics.failed(diagnostic, error.message);
     status.textContent = error.message || "حدث خطأ أثناء تحميل الطقس.";
-    document.getElementById("weather-description").textContent = "البيانات غير متاحة حالياً";
+    const description = document.getElementById("weather-description"); if (description) description.textContent = "البيانات غير متاحة حالياً";
   }
 }
 
@@ -98,9 +98,9 @@ async reverseGeocode(latitude, longitude) {
 
 setLocation(location, updateMap = true) {
   activeLocation = location;
-  document.getElementById("overview-location").textContent = location.name.split("،")[0];
-  document.getElementById("selected-place").textContent = "الموقع المحدد: " + location.name;
-  document.getElementById("coordinates").textContent = `${Math.abs(location.latitude).toFixed(4)}° ${location.latitude >= 0 ? "N" : "S"}, ${Math.abs(location.longitude).toFixed(4)}° ${location.longitude >= 0 ? "E" : "W"}`;
+  const overviewLocation = document.getElementById("overview-location"); if (overviewLocation) overviewLocation.textContent = location.name.split("،")[0];
+  const selectedPlace = document.getElementById("selected-place"); if (selectedPlace) selectedPlace.textContent = "الموقع المحدد: " + location.name;
+  const coordinates = document.getElementById("coordinates"); if (coordinates) coordinates.textContent = `${Math.abs(location.latitude).toFixed(4)}° ${location.latitude >= 0 ? "N" : "S"}, ${Math.abs(location.longitude).toFixed(4)}° ${location.longitude >= 0 ? "E" : "W"}`;
   if (map && updateMap) {
     map.setView([location.latitude, location.longitude], 8);
     marker.setLatLng([location.latitude, location.longitude]);
@@ -160,6 +160,7 @@ saveCurrentPlace() {
 }
 
 initFavorites() {
+  const favorites = document.getElementById("favorite-places"); if (!favorites) return;
   renderFavorites();
   document.getElementById("save-place-button").addEventListener("click", saveCurrentPlace);
   document.getElementById("favorite-places").addEventListener("click", event => {
@@ -225,6 +226,7 @@ async toggleRadarLayer() {
 }
 
 initMap() {
+  if (!document.getElementById("map")) return;
   if (!window.L) {
     document.getElementById("map-status").textContent = "تعذر تحميل مكتبة الخريطة. تحقق من اتصال الإنترنت.";
     return;
