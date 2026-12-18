@@ -5,20 +5,20 @@ class CommandCenter {
     this.input = document.getElementById("command-search");
     this.list = document.getElementById("command-results");
     this.commands = [
-      { label: "نظرة عامة", detail: "العودة إلى بداية اللوحة", keywords: "home overview", target: "#overview", type: "section" },
-      { label: "الساعة العالمية", detail: "مقارنة الوقت حول العالم", keywords: "time clock zones", target: "#world-clock", type: "section" },
-      { label: "مخطط الاجتماعات العالمي", detail: "اعثر على وقت عمل مشترك بين برلين ومدن العالم", keywords: "meeting schedule overlap timezone call time", target: "#meeting-planner", type: "section" },
-      { label: "العد التنازلي العالمي", detail: "تابع الوقت المتبقي لرحلة أو اجتماع أو موعد في أي منطقة زمنية", keywords: "countdown event reminder launch trip deadline timer", target: "#event-countdown", type: "section" },
-      { label: "مخطط السفر وفرق التوقيت", detail: "احسب الوصول المحلي واستعد للتأقلم مع Jet Lag", keywords: "travel flight jet lag timezone arrival departure trip", target: "#travel-planner", type: "section" },
-      { label: "الطقس والتوقعات", detail: "افتح حالة الطقس", keywords: "weather forecast", target: "#weather", type: "section" },
-      { label: "الخريطة التفاعلية", detail: "استكشف الأماكن والمواقع", keywords: "map places location", target: "#map-section", type: "section" },
-      { label: "محول العملات", detail: "تحويل بين العملات", keywords: "currency money exchange", target: "#currency", type: "section" },
-      { label: "أخبار العالم", detail: "ابحث في الأخبار", keywords: "news world", target: "#world-news", type: "section" },
-      { label: "موجز العالم", detail: "ملخص الطقس والأخبار والعملات في شاشة واحدة", keywords: "briefing intelligence report overview", target: "#world-briefing", type: "section" },
-      { label: "التقويم والعطلات", detail: "العطلات الرسمية", keywords: "calendar holidays", target: "#calendar", type: "section" },
-      { label: "أدوات التاريخ", detail: "حساب الأيام والتواريخ", keywords: "date days", target: "#date-tools", type: "section" },
-      { label: "مركز الإنتاجية", detail: "المهام والملاحظات والتركيز", keywords: "tasks notes focus productivity", target: "#productivity", type: "section" },
-      { label: "مركز النسخ الاحتياطي", detail: "صدّر بياناتك أو استعد نسخة سابقة محلياً", keywords: "backup restore export import data json", target: "#backup-center", type: "section" },
+      { label: "نظرة عامة", detail: "العودة إلى بداية اللوحة", keywords: "home overview", target: "index.html#overview", type: "section" },
+      { label: "الساعة العالمية", detail: "مقارنة الوقت حول العالم", keywords: "time clock zones", target: "index.html#world-clock", type: "section" },
+      { label: "مخطط الاجتماعات العالمي", detail: "اعثر على وقت عمل مشترك بين برلين ومدن العالم", keywords: "meeting schedule overlap timezone call time", target: "workspace.html#meeting-planner", type: "section" },
+      { label: "العد التنازلي العالمي", detail: "تابع الوقت المتبقي لرحلة أو اجتماع أو موعد في أي منطقة زمنية", keywords: "countdown event reminder launch trip deadline timer", target: "workspace.html#event-countdown", type: "section" },
+      { label: "مخطط السفر وفرق التوقيت", detail: "احسب الوصول المحلي واستعد للتأقلم مع Jet Lag", keywords: "travel flight jet lag timezone arrival departure trip", target: "workspace.html#travel-planner", type: "section" },
+      { label: "الطقس والتوقعات", detail: "افتح حالة الطقس", keywords: "weather forecast", target: "weather.html#weather", type: "section" },
+      { label: "الخريطة التفاعلية", detail: "استكشف الأماكن والمواقع", keywords: "map places location", target: "weather.html#map-section", type: "section" },
+      { label: "محول العملات", detail: "تحويل بين العملات", keywords: "currency money exchange", target: "world.html#currency", type: "section" },
+      { label: "أخبار العالم", detail: "ابحث في الأخبار", keywords: "news world", target: "world.html#world-news", type: "section" },
+      { label: "موجز العالم", detail: "ملخص الطقس والأخبار والعملات في شاشة واحدة", keywords: "briefing intelligence report overview", target: "world.html#world-briefing", type: "section" },
+      { label: "التقويم والعطلات", detail: "العطلات الرسمية", keywords: "calendar holidays", target: "calendar.html#calendar", type: "section" },
+      { label: "أدوات التاريخ", detail: "حساب الأيام والتواريخ", keywords: "date days", target: "calendar.html#date-tools", type: "section" },
+      { label: "مركز الإنتاجية", detail: "المهام والملاحظات والتركيز", keywords: "tasks notes focus productivity", target: "workspace.html#productivity", type: "section" },
+      { label: "مركز النسخ الاحتياطي", detail: "صدّر بياناتك أو استعد نسخة سابقة محلياً", keywords: "backup restore export import data json", target: "workspace.html#backup-center", type: "section" },
       { label: "بدء جلسة تركيز", detail: "ابدأ مؤقت Pomodoro لمدة 25 دقيقة", keywords: "focus pomodoro timer", target: "#focus-start", type: "action" },
       { label: "تحديث جميع البيانات", detail: "الطقس والعملات والأخبار والعطلات", keywords: "refresh sync update", target: "#refresh-button", type: "action" },
       { label: "تبديل المظهر", detail: "التبديل بين الوضع الفاتح والداكن", keywords: "theme dark light appearance", target: "#theme-toggle", type: "action" },
@@ -66,10 +66,12 @@ class CommandCenter {
 
   execute(command) {
     this.dialog.close();
-    const target = document.querySelector(command.target);
-    if (!target) return;
-    if (command.type === "section") target.scrollIntoView({ behavior: "smooth", block: "start" });
-    else target.click();
+    if (command.type === "section") {
+      const [page, hash] = command.target.split("#");
+      if (page && page !== window.location.pathname.split("/").pop()) { window.location.href = command.target; return; }
+      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }); return;
+    }
+    document.querySelector(command.target)?.click();
   }
 
   open() {
@@ -81,6 +83,7 @@ class CommandCenter {
   }
 
   init() {
+    if (!this.dialog || !this.input || !this.list || !document.getElementById("open-command-center")) return;
     document.getElementById("open-command-center").addEventListener("click", () => this.open());
     this.input.addEventListener("input", () => this.render(this.input.value));
     this.input.addEventListener("keydown", event => {
