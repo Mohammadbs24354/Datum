@@ -83,6 +83,17 @@
         <div class="inline-search weather-search"><label for="weather-search-input">ابحث عن مدينة لعرض طقسها</label><div class="search-control"><input id="weather-search-input" type="search" placeholder="مثال: Cairo, Egypt" autocomplete="off"><button id="weather-search-button" type="button">عرض الطقس</button></div><p id="weather-status" class="status-message" role="status"></p></div>
       </section>
 
+<section class="section-block" id="city-watchlist">
+  <div class="section-heading"><div><p class="eyebrow">راقب أكثر من موقع</p><h2>مدنك المفضلة</h2></div><span class="section-note">حتى 8 مدن · تحفظ محلياً على جهازك</span></div>
+  <div class="city-watchlist-panel">
+    <form id="city-watchlist-form" class="city-watchlist-form">
+      <label for="city-watchlist-input">أضف مدينة إلى قائمة المتابعة</label>
+      <div class="search-control"><input id="city-watchlist-input" type="search" placeholder="مثال: Tokyo, Japan" autocomplete="off" maxlength="100"><button type="submit">إضافة مدينة</button></div>
+      <p id="city-watchlist-status" class="status-message" role="status" aria-live="polite">اختر المدن التي تريد متابعة طقسها.</p>
+    </form>
+    <div id="city-watchlist-grid" class="city-watchlist-grid" aria-live="polite"></div>
+  </div>
+</section>
 <section class="section-block" id="map-section">
         <div class="section-heading"><div><p class="eyebrow">استكشف الكوكب</p><h2>الخريطة التفاعلية</h2></div><span class="section-note">اضغط على الخريطة لاختيار موقع</span></div>
         <div class="map-toolbar"><div class="search-control map-search"><input id="map-search-input" type="search" placeholder="ابحث عن مدينة أو دولة…" autocomplete="off"><button id="map-search-button" type="button">بحث على الخريطة</button></div><div class="map-actions"><select id="map-style-select" class="map-style-select" aria-label="نوع الخريطة"><option value="street">خريطة الشوارع</option><option value="satellite">قمر صناعي</option><option value="terrain">تضاريس</option></select><button class="secondary-button" id="radar-toggle" type="button" aria-pressed="false">☂ رادار الأمطار</button><button class="secondary-button" id="save-place-button" type="button">＋ حفظ الموقع</button><button class="secondary-button" id="locate-button" type="button">◎ موقعي الحالي</button></div></div>
@@ -110,5 +121,6 @@
 <script src="js/world-briefing.js"></script>
 <script src="js/travel-planner.js"></script>
 <script src="js/backup-manager.js"></script>
+<script src="js/city-watchlist.js"></script>
 <script src="main.js"></script>
 </body></html>
