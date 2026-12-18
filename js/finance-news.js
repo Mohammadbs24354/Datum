@@ -94,8 +94,14 @@ async loadWorldNews() {
     if (requestId !== newsRequestId) return;
     const cached = DataFreshness.read("news:" + query.toLowerCase());
     const articles = cached?.data?.articles;
-    if (Array.isArray(articles) && articles.length) {
-      list.innerHTML = this.renderNewsArticles(articles);
+    const safeArticles = Array.isArray(articles) ? articles.filter(article => {
+      if (!article || typeof article.title !== "string" || !article.title.trim() ||
+          typeof article.url !== "string" || !article.url.trim()) return false;
+      try { const url = new URL(article.url); return url.protocol === "https:" || url.protocol === "http:"; }
+      catch { return false; }
+    }).slice(0, 10) : [];
+    if (safeArticles.length) {
+      list.innerHTML = this.renderNewsArticles(safeArticles);
       status.textContent = DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ هذه عناوين محفوظة وليست أحدث الأخبار.";
       return;
     }
