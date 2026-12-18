@@ -27,10 +27,11 @@ formatTemperature(value) {
 
 renderWeatherTemperatures(data) {
   const current = data.current;
-  document.getElementById("current-temp").textContent = formatTemperature(current.temperature_2m);
-  document.getElementById("feels-like").textContent = "الإحساس: " + formatTemperature(current.apparent_temperature);
-  document.getElementById("overview-temp").textContent = formatTemperature(current.temperature_2m);
-  document.getElementById("forecast-list").innerHTML = data.daily.time.map((day, index) => {
+  const currentTemp = document.getElementById("current-temp"); if (currentTemp) currentTemp.textContent = formatTemperature(current.temperature_2m);
+  const feelsLike = document.getElementById("feels-like"); if (feelsLike) feelsLike.textContent = "الإحساس: " + formatTemperature(current.apparent_temperature);
+  const overviewTemp = document.getElementById("overview-temp"); if (overviewTemp) overviewTemp.textContent = formatTemperature(current.temperature_2m);
+  const forecastList = document.getElementById("forecast-list"); if (!forecastList) return;
+  forecastList.innerHTML = data.daily.time.map((day, index) => {
     const [label, icon] = weatherInfo(data.daily.weather_code[index]);
     const date = new Date(day + "T12:00:00");
     const dayName = index === 0 ? "اليوم" : new Intl.DateTimeFormat("ar", { weekday: "long" }).format(date);
@@ -59,12 +60,12 @@ applyDashboardPreferences() {
 
 initDashboardPreferences() {
   applyDashboardPreferences();
-  document.getElementById("theme-toggle").addEventListener("click", () => {
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
     dashboardPreferences.theme = dashboardPreferences.theme === "dark" ? "light" : "dark";
     applyDashboardPreferences();
     saveDashboardPreferences();
   });
-  document.getElementById("unit-toggle").addEventListener("click", () => {
+  document.getElementById("unit-toggle")?.addEventListener("click", () => {
     weatherUnit = weatherUnit === "celsius" ? "fahrenheit" : "celsius";
     dashboardPreferences.temperatureUnit = weatherUnit;
     applyDashboardPreferences();
@@ -73,26 +74,18 @@ initDashboardPreferences() {
 }
 
 async refreshAllData() {
-  const button = document.getElementById("refresh-button");
-  const status = document.getElementById("sync-status");
-  button.disabled = true;
-  button.classList.add("is-loading");
-  status.textContent = "جارٍ تحديث جميع البيانات…";
-  const results = await Promise.allSettled([
-    fetchWeather(activeLocation.latitude, activeLocation.longitude, activeLocation.name),
-    convertCurrency(),
-    loadWorldNews(),
-    loadHolidays()
-  ]);
-  const failed = results.some(result => result.status === "rejected") || [
-    document.getElementById("weather-status").textContent,
-    document.getElementById("currency-status").textContent,
-    document.getElementById("news-status").textContent,
-    document.getElementById("holiday-status").textContent
-  ].some(message => /تعذر|غير متاحة|حدث خطأ/.test(message));
-  status.textContent = failed ? "اكتمل التحديث جزئياً · تحقق من رسائل الأقسام" : "آخر تحديث: " + new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-  button.disabled = false;
-  button.classList.remove("is-loading");
+  const button=document.getElementById("refresh-button"),status=document.getElementById("sync-status");
+  if(button){button.disabled=true;button.classList.add("is-loading");}
+  if(status)status.textContent="جارٍ تحديث بيانات هذه الصفحة…";
+  const jobs=[];
+  if(document.getElementById("weather"))jobs.push(fetchWeather(activeLocation.latitude,activeLocation.longitude,activeLocation.name));
+  if(document.getElementById("amount-input"))jobs.push(convertCurrency());
+  if(document.getElementById("news-query"))jobs.push(loadWorldNews());
+  if(document.getElementById("holiday-country"))jobs.push(loadHolidays());
+  const results=await Promise.allSettled(jobs);
+  const failed=results.some(r=>r.status==="rejected")||["weather-status","currency-status","news-status","holiday-status"].map(id=>document.getElementById(id)?.textContent||"").some(m=>/تعذر|غير متاحة|حدث خطأ/.test(m));
+  if(status)status.textContent=failed?"اكتمل التحديث جزئياً · تحقق من رسائل الصفحة":"اكتمل تحديث بيانات الصفحة · "+new Intl.DateTimeFormat("ar",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+  if(button){button.disabled=false;button.classList.remove("is-loading");}
 }
 }
 
