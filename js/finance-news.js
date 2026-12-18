@@ -23,15 +23,21 @@ async convertCurrency() {
   status.textContent = "جارٍ تحديث سعر الصرف…";
   try {
     const url = new URL("https://api.frankfurter.app/latest");
-    url.search = new URLSearchParams({ amount: String(amount), from, to }).toString();
+    url.search = new URLSearchParams({ amount: "1", from, to }).toString();
     const response = await fetch(url);
     if (!response.ok) throw new Error("خدمة أسعار الصرف غير متاحة حالياً.");
     const data = await response.json();
     if (requestId !== currencyRequestId) return;
-    const converted = data.rates?.[to];
-    if (typeof converted !== "number") throw new Error("لا يتوفر سعر لهذه العملة.");
+    const rate = data?.rates?.[to];
+    const validDate = typeof data?.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(data.date) &&
+      !Number.isNaN(Date.parse(data.date + "T00:00:00Z")) &&
+      new Date(data.date + "T00:00:00Z").toISOString().slice(0, 10) === data.date;
+    if (data?.base !== from || !Number.isFinite(rate) || rate < 0 || !validDate) {
+      throw new Error("أعادت خدمة أسعار الصرف بيانات غير مكتملة أو غير صالحة.");
+    }
+    const converted = amount * rate;
     document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
-    document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(converted / (amount || 1))} ${to}`;
+    document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(rate)} ${to}`;
     document.getElementById("rate-date").textContent = data.date || "—";
     status.textContent = "السعر المرجعي بتاريخ " + (data.date || "غير محدد") + ".";
   } catch (error) {
@@ -59,7 +65,11 @@ async loadWorldNews() {
     if (!response.ok) throw new Error("تعذر الاتصال بخدمة الأخبار.");
     const data = await response.json();
     if (requestId !== newsRequestId) return;
-    const articles = (data.articles || []).filter(article => article.title && article.url).slice(0, 10);
+    if (!data || !Array.isArray(data.articles)) throw new Error("أعادت خدمة الأخبار استجابة غير صالحة.");
+    const articles = data.articles.filter(article =>
+      article && typeof article.title === "string" && article.title.trim() &&
+      typeof article.url === "string" && article.url.trim()
+    ).slice(0, 10);
     if (!articles.length) {
       list.innerHTML = '<article class="news-placeholder">لم نعثر على نتائج. جرّب موضوعاً أو دولة أخرى.</article>';
       status.textContent = "لا توجد عناوين مطابقة لهذا البحث.";
