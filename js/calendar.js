@@ -60,7 +60,7 @@ renderHolidayList(validHolidays, country, year, status, freshness) {
       return `<article class="holiday-item"><div class="holiday-date"><strong>${date.getDate()}</strong><span>${new Intl.DateTimeFormat("ar", { month: "short" }).format(date)}</span></div><div class="holiday-description"><b>${localName}</b><span>${englishName}</span></div><small>${formatted} · ${types}</small></article>`;
     }).join("");
     status.textContent = freshness === "fresh"
-      ? `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}.`
+      ? `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}. ` + DataFreshness.updatedAtLabel()
       : freshness + " — تعذر الاتصال بالمصدر؛ تُعرض بيانات العطلات المحفوظة.";
 }
 
