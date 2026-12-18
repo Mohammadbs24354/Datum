@@ -846,6 +846,6 @@ test("exports RFC-compliant calendar text with escaped Unicode summaries and UTC
   }
   expect(unfolded).toContain("BEGIN:VCALENDAR");
   expect(unfolded).toContain("DTSTART:20300615T033000Z");
-  expect(unfolded).toContain("SUMMARY:" + title.replace(/([,;])/g, "\\\\$1"));
+  expect(unfolded).toContain("SUMMARY:" + title.replace(/([,;])/g, "\\$1"));
   expect(unfolded.at(-1)).toBe("END:VCALENDAR");
 });
