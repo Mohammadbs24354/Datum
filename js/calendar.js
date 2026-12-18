@@ -59,7 +59,6 @@ renderHolidayList(validHolidays, country, year, status, freshness) {
       const types = Array.isArray(holiday.types) ? holiday.types.map(escapeHtml).join(" · ") : "";
       return `<article class="holiday-item"><div class="holiday-date"><strong>${date.getDate()}</strong><span>${new Intl.DateTimeFormat("ar", { month: "short" }).format(date)}</span></div><div class="holiday-description"><b>${localName}</b><span>${englishName}</span></div><small>${formatted} · ${types}</small></article>`;
     }).join("");
-    const prefix = freshness === "fresh" ? "تم العثور" : DataFreshness.label(Number.NaN);
     status.textContent = freshness === "fresh"
       ? `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}.`
       : freshness + " — تعذر الاتصال بالمصدر؛ تُعرض بيانات العطلات المحفوظة.";
