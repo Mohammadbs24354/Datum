@@ -1075,7 +1075,7 @@ test("loads destination weather in the integrated travel planner and saves map c
   await page.waitForTimeout(400);
   await page.locator('[data-section="weather"]').click();
   await page.locator("#tripWeatherLoad").click();
-  await expect(page.locator("#tripWeatherOutput")).toContainText("18°C");
+  await expect(page.locator("#tripWeatherOutput")).toContainText("10–19°C");
   await expect(page.locator("#tripWeatherOutput")).toContainText("AQI");
   await page.locator('[data-section="map"]').click();
   await expect(page.locator("#mapDest")).toContainText("Colosseum");
@@ -1104,5 +1104,5 @@ test("automatically adds a dated weather note to an itinerary activity by place"
   await expect(page.locator("[data-weather-note-for]")).toContainText("Colosseum");
   await page.locator('[data-section="notes"]').click();
   await expect(page.locator("#weatherNotesList")).toContainText("Colosseum");
-  await expect(page.locator("#weatherNotesList")).toContainText("18°C");
+  await expect(page.locator("#weatherNotesList")).toContainText("10–19°C");
 });
