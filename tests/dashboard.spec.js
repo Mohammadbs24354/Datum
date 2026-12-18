@@ -698,7 +698,7 @@ test("supports a range of international time zones without relying on fixed UTC 
 test("caches all application feature scripts in the versioned offline shell", async ({ request }) => {
   const paths = [
     "/js/state.js", "/js/core.js", "/js/pwa.js", "/js/preferences.js",
-    "/js/weather.js", "/js/finance-news.js", "/js/dashboard-customizer.js",
+    "/js/weather.js", "/js/data-freshness.js", "/js/finance-news.js", "/js/dashboard-customizer.js",
     "/js/calendar.js", "/js/productivity.js", "/js/command-center.js",
     "/js/meeting-planner.js", "/js/world-briefing.js",
     "/js/travel-planner.js", "/js/backup-manager.js"
