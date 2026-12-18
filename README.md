@@ -1,6 +1,10 @@
 # Datum — World Dashboard
 
-Datum is a responsive Arabic world dashboard built with vanilla HTML, CSS and JavaScript.
+Datum is a responsive Arabic multi-page world dashboard built with vanilla HTML, CSS and JavaScript.
+
+## Pages and navigation
+
+Datum is organized into five independent documents connected by a shared responsive navigation bar: `index.html` (overview and world clock), `weather.html` (weather and maps), `world.html` (currency, news and briefing), `calendar.html` (holidays and date tools), and `workspace.html` (meeting, event, travel, productivity and backup tools). Each page initializes only the feature modules it needs. Shared preferences and locally saved data remain available across pages in the same browser.
 
 ## Features
 
