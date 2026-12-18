@@ -1054,3 +1054,28 @@ test("opens the integrated Travel Planner and persists a newly created trip", as
   await expect(page.locator("#topbarTrip")).toContainText("Berlin to Rome");
   await expect(page.locator(".datum-return-link")).toHaveAttribute("href", "./index.html");
 });
+
+
+test("loads destination weather in the integrated travel planner and saves map coordinates", async ({ page }) => {
+  await page.route("https://cdn.jsdelivr.net/**", route => route.abort());
+  await page.route("https://cdnjs.cloudflare.com/**", route => route.abort());
+  await page.route("https://api.open-meteo.com/v1/search**", route => route.fulfill({json:{results:[{name:"Rome",admin1:"Lazio",country:"Italy",latitude:41.9,longitude:12.5}]}}));
+  await page.route("https://api.open-meteo.com/v1/forecast**", route => route.fulfill({json:weatherFixture}));
+  await page.route("https://air-quality-api.open-meteo.com/**", route => route.fulfill({json:{current:{european_aqi:18,pm2_5:4.2,pm10:7.1}}}));
+  await page.goto("/travel.html");
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Rome break");
+  await page.locator("#m-country").fill("Italy");
+  await page.locator("#m-save").click();
+  await page.locator('[data-section="destinations"]').click();
+  await page.locator("#destList").getByRole("button", {name:/Add Destination/i}).click();
+  await page.locator('#destList input[placeholder="Eiffel Tower"]').fill("Colosseum");
+  await page.locator('#destList input[placeholder="Paris"]').fill("Rome");
+  await page.locator('#destList input[placeholder="France"]').fill("Italy");
+  await page.locator('[data-section="weather"]').click();
+  await page.locator("#tripWeatherLoad").click();
+  await expect(page.locator("#tripWeatherOutput")).toContainText("18°C");
+  await expect(page.locator("#tripWeatherOutput")).toContainText("AQI");
+  await page.locator('[data-section="map"]').click();
+  await expect(page.locator("#mapDest")).toContainText("Colosseum");
+});
