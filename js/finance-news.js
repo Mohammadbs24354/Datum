@@ -108,7 +108,7 @@ renderNewsArticles(articles) {
     return articles.map(article => {
       const title = String(article.title).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
       const domain = String(article.domain || "مصدر إخباري").replace(/[&<>"]/g, "");
-      const date = article.seendate ? String(article.seendate).replace(/(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z/, "$1-$2-$3 $4:$5") : "";
+      const date = article.seendate ? String(article.seendate).replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, "$1-$2-$3 $4:$5") : "";
       const safeDate = date.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
       let safeUrl;
       try {
