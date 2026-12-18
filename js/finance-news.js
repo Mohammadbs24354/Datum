@@ -29,7 +29,7 @@ async convertCurrency() {
     const data = await response.json();
     if (requestId !== currencyRequestId) return;
     const rate = data?.rates?.[to];
-    const validDate = typeof data?.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(data.date) &&
+    const validDate = typeof data?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.date) &&
       !Number.isNaN(Date.parse(data.date + "T00:00:00Z")) &&
       new Date(data.date + "T00:00:00Z").toISOString().slice(0, 10) === data.date;
     if (data?.base !== from || !Number.isFinite(rate) || rate < 0 || !validDate) {
