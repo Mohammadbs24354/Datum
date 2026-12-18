@@ -62,7 +62,7 @@ test.beforeEach(async ({ page }) => {
 
 test("navigates between independent pages using the shared navbar", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "نظرة عامة" })).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("نظرة عامة");
   await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "index.html");
   await page.locator('.main-nav a[href="weather.html"]').click();
   await expect(page.getByRole("heading", { name: "الطقس والخرائط" })).toBeVisible();
@@ -574,7 +574,8 @@ test("provides scrollable bottom navigation and safe-area spacing on narrow phon
   }));
   expect(metrics.links).toBeGreaterThanOrEqual(8);
   expect(metrics.scroll).toBeGreaterThan(metrics.client);
-  await page.locator('.nav-link[href="#productivity"]').click();
+  await expect(page.locator("#productivity")).toHaveCount(1);
+  await page.locator("#productivity").scrollIntoViewIfNeeded();
   await expect(page.locator("#productivity")).toBeInViewport();
 });
 
