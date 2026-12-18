@@ -34,13 +34,16 @@ formatTime(date, zone, options = {}) {
 }
 updateClocks() {
   const now = new Date();
-  document.getElementById("local-clock").textContent = formatTime(now, "Europe/Berlin");
-  document.getElementById("local-date").textContent = new Intl.DateTimeFormat("ar", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
-  document.getElementById("today-label").textContent = new Intl.DateTimeFormat("ar", { dateStyle: "full" }).format(now);
-  document.getElementById("overview-day").textContent = new Intl.DateTimeFormat("ar", { day: "numeric" }).format(now);
-  document.getElementById("overview-month").textContent = new Intl.DateTimeFormat("ar", { month: "long", year: "numeric" }).format(now);
-  document.getElementById("year-now").textContent = now.getFullYear();
-  document.getElementById("clock-grid").innerHTML = cities.map(city => {
+  const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
+  setText("local-clock", formatTime(now, "Europe/Berlin"));
+  setText("local-date", new Intl.DateTimeFormat("ar", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now));
+  setText("today-label", new Intl.DateTimeFormat("ar", { dateStyle: "full" }).format(now));
+  setText("overview-day", new Intl.DateTimeFormat("ar", { day: "numeric" }).format(now));
+  setText("overview-month", new Intl.DateTimeFormat("ar", { month: "long", year: "numeric" }).format(now));
+  setText("year-now", now.getFullYear());
+  const clockGrid = document.getElementById("clock-grid");
+  if (!clockGrid) return;
+  clockGrid.innerHTML = cities.map(city => {
     const time = formatTime(now, city.zone);
     const date = new Intl.DateTimeFormat("ar", { timeZone: city.zone, weekday: "long", day: "numeric", month: "short" }).format(now);
     return `<article class="clock-card"><span>${city.name}</span><strong>${time}</strong><small>${date}</small></article>`;
