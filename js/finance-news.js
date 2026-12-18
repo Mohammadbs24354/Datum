@@ -35,13 +35,25 @@ async convertCurrency() {
     if (data?.base !== from || !Number.isFinite(rate) || rate < 0 || !validDate) {
       throw new Error("أعادت خدمة أسعار الصرف بيانات غير مكتملة أو غير صالحة.");
     }
+    DataFreshness.write("currency:" + from + ":" + to, { base: from, to, rate, date: data.date });
     const converted = amount * rate;
     document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
     document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(rate)} ${to}`;
     document.getElementById("rate-date").textContent = data.date || "—";
     status.textContent = "السعر المرجعي بتاريخ " + (data.date || "غير محدد") + ".";
   } catch (error) {
-    if (requestId === currencyRequestId) status.textContent = error.message || "تعذر تحويل العملة.";
+    if (requestId !== currencyRequestId) return;
+    const cached = DataFreshness.read("currency:" + from + ":" + to);
+    const saved = cached?.data;
+    if (saved?.base === from && saved?.to === to && Number.isFinite(saved.rate) && saved.rate >= 0) {
+      const converted = amount * saved.rate;
+      document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
+      document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(saved.rate)} ${to}`;
+      document.getElementById("rate-date").textContent = saved.date || "—";
+      status.textContent = DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ السعر المرجعي قديم.";
+      return;
+    }
+    status.textContent = error.message || "تعذر تحويل العملة.";
   }
 }
 
@@ -75,10 +87,28 @@ async loadWorldNews() {
       status.textContent = "لا توجد عناوين مطابقة لهذا البحث.";
       return;
     }
-    list.innerHTML = articles.map(article => {
+    DataFreshness.write("news:" + query.toLowerCase(), { articles });
+    list.innerHTML = this.renderNewsArticles(articles);
+    status.textContent = `تم العثور على ${articles.length} عناوين. الأخبار وروابطها من مصادر خارجية.`;
+  } catch (error) {
+    if (requestId !== newsRequestId) return;
+    const cached = DataFreshness.read("news:" + query.toLowerCase());
+    const articles = cached?.data?.articles;
+    if (Array.isArray(articles) && articles.length) {
+      list.innerHTML = this.renderNewsArticles(articles);
+      status.textContent = DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ هذه عناوين محفوظة وليست أحدث الأخبار.";
+      return;
+    }
+    list.innerHTML = '<article class="news-placeholder">تعذر تحميل الأخبار الآن. يمكنك المحاولة مرة أخرى لاحقاً.</article>';
+    status.textContent = error.message || "حدث خطأ أثناء تحميل الأخبار.";
+  }
+}
+
+renderNewsArticles(articles) {
+    return articles.map(article => {
       const title = String(article.title).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
       const domain = String(article.domain || "مصدر إخباري").replace(/[&<>"]/g, "");
-      const date = article.seendate ? article.seendate.replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/, "$1-$2-$3 $4:$5") : "";
+      const date = article.seendate ? String(article.seendate).replace(/(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z/, "$1-$2-$3 $4:$5") : "";
       const safeDate = date.replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
       let safeUrl;
       try {
@@ -87,11 +117,6 @@ async loadWorldNews() {
       } catch { return ""; }
       return `<article class="news-card"><h3>${title}</h3><div class="news-meta"><span>${domain} · ${safeDate}</span><a href="${safeUrl.href}" target="_blank" rel="noopener noreferrer">قراءة الخبر ↗</a></div></article>`;
     }).join("");
-    status.textContent = `تم العثور على ${articles.length} عناوين. الأخبار وروابطها من مصادر خارجية.`;
-  } catch (error) {
-    if (requestId !== newsRequestId) return;
-    list.innerHTML = '<article class="news-placeholder">تعذر تحميل الأخبار الآن. يمكنك المحاولة مرة أخرى لاحقاً.</article>';
-    status.textContent = error.message || "حدث خطأ أثناء تحميل الأخبار.";
   }
 }
 }
