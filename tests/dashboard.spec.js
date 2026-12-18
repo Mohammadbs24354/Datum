@@ -60,8 +60,28 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("keeps navigation and document structure free from duplicate identifiers and broken targets", async ({ page }) => {
+test("navigates between independent pages using the shared navbar", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "نظرة عامة" })).toBeVisible();
+  await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "index.html");
+  await page.locator('.main-nav a[href="weather.html"]').click();
+  await expect(page.getByRole("heading", { name: "الطقس والخرائط" })).toBeVisible();
+  await expect(page.locator("#weather")).toBeVisible();
+  await expect(page.locator("#map")).toBeVisible();
+  await expect(page.locator("#currency")).toHaveCount(0);
+  await page.locator('.main-nav a[href="world.html"]').click();
+  await expect(page.locator("#currency")).toBeVisible();
+  await expect(page.locator("#world-news")).toBeVisible();
+  await page.locator('.main-nav a[href="calendar.html"]').click();
+  await expect(page.locator("#calendar")).toBeVisible();
+  await expect(page.locator("#date-tools")).toBeVisible();
+  await page.locator('.main-nav a[href="workspace.html"]').click();
+  await expect(page.locator("#productivity")).toBeVisible();
+  await expect(page.locator("#backup-center")).toBeVisible();
+});
+
+test("keeps navigation and document structure free from duplicate identifiers and broken targets", async ({ page }) => {
+  await page.goto("/tests/fixtures/dashboard.html");
   const audit = await page.evaluate(() => {
     const ids = [...document.querySelectorAll("[id]")].map(element => element.id);
     const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
@@ -76,7 +96,7 @@ test("keeps navigation and document structure free from duplicate identifiers an
 });
 
 test("loads the dashboard and renders live-data sections from fixtures", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.getByRole("heading", { name: "لوحة العالم" })).toBeVisible();
   await expect(page.locator("#clock-grid .clock-card")).toHaveCount(6);
   await expect(page.locator("#current-temp")).toHaveText("18°C");
@@ -86,7 +106,7 @@ test("loads the dashboard and renders live-data sections from fixtures", async (
 });
 
 test("switches map basemaps and toggles the precipitation radar", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const style = page.locator("#map-style-select");
   await style.selectOption("satellite");
   await expect(style).toHaveValue("satellite");
@@ -102,7 +122,7 @@ test("switches map basemaps and toggles the precipitation radar", async ({ page 
 });
 
 test("customizes dashboard sections and restores defaults", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#open-customizer").click();
   await page.locator('[data-section-toggle="calendar"]').uncheck();
   await page.locator("#save-layout").click();
@@ -115,7 +135,7 @@ test("customizes dashboard sections and restores defaults", async ({ page }) => 
 });
 
 test("calculates date differences and loads selected-country holidays", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#date-start").fill("2026-11-01");
   await page.locator("#date-end").fill("2026-11-11");
   await expect(page.locator("#days-result")).toContainText("10");
@@ -127,7 +147,7 @@ test("calculates date differences and loads selected-country holidays", async ({
 
 test("supports the mobile dashboard layout", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.getByRole("heading", { name: "لوحة العالم" })).toBeVisible();
   await expect(page.locator("#map")).toBeVisible();
   await expect(page.locator("#open-customizer")).toBeVisible();
@@ -149,7 +169,7 @@ test("keeps the latest holiday selection when an older request finishes later", 
     await route.continue();
   });
 
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#holiday-country").selectOption("EG");
   await expect(page.locator("#holiday-status")).toContainText("مصر");
   await expect(page.locator("#holiday-list")).toContainText("ثورة 23 يوليو");
@@ -168,7 +188,7 @@ test("keeps the newest news search when an earlier request finishes later", asyn
     await route.fulfill({ json: { articles: [{ title: "النتيجة الأحدث", url: "https://example.com/latest", domain: "example.com" }] } });
   });
 
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#news-query").fill("latest topic");
   await page.locator("#news-search-button").click();
   await expect(page.locator("#news-list")).toContainText("النتيجة الأحدث");
@@ -190,13 +210,13 @@ test("renders untrusted news fields as text instead of executable markup", async
     })
   );
 
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#news-list")).toContainText("<img src=x onerror=alert(1)>");
   await expect(page.locator("#news-list img, #news-list script")).toHaveCount(0);
 });
 
 test("searches for cities and updates the selected weather location", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#weather-search-input").fill("Cairo");
   await page.locator("#weather-search-button").click();
   await expect(page.locator("#weather-city")).toContainText("القاهرة");
@@ -208,7 +228,7 @@ test("searches for cities and updates the selected weather location", async ({ p
 });
 
 test("saves, restores and removes favorite places", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#save-place-button").click();
   await expect(page.locator("#favorite-places .favorite-place")).toHaveCount(1);
   await expect(page.locator("#favorite-places")).toContainText("برلين");
@@ -220,7 +240,7 @@ test("saves, restores and removes favorite places", async ({ page }) => {
 });
 
 test("converts currencies, supports identical currencies and swapping", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#rate-date")).toHaveText("2026-11-13");
   await expect(page.locator("#conversion-value")).not.toHaveText("—");
 
@@ -237,12 +257,12 @@ test("converts currencies, supports identical currencies and swapping", async ({
 
 test("shows a useful message when the currency provider is unavailable", async ({ page }) => {
   await page.route("https://api.frankfurter.app/**", route => route.fulfill({ status: 503, body: "Unavailable" }));
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#currency-status")).toContainText("غير متاحة");
 });
 
 test("updates the selected location when the user clicks the map", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#map").click({ position: { x: 180, y: 120 } });
   await expect(page.locator("#selected-place")).toContainText("القاهرة");
   await expect(page.locator("#map-status")).toContainText("تم اختيار الموقع");
@@ -252,7 +272,7 @@ test("shows a clear validation message for an unknown city", async ({ page }) =>
   await page.route("https://geocoding-api.open-meteo.com/**", route =>
     route.fulfill({ json: { results: [] } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#weather-search-input").fill("No such city");
   await page.locator("#weather-search-button").click();
   await expect(page.locator("#weather-status")).toContainText("لم نعثر على هذه المدينة");
@@ -276,7 +296,7 @@ test("keeps the newest city search when an earlier geocoding request is slower",
     });
   });
 
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#weather-search-input").fill("Slow city");
   await page.locator("#weather-search-button").click();
   await page.locator("#weather-search-input").fill("Fast city");
@@ -290,7 +310,7 @@ test("shows a fallback when the weather provider is unavailable", async ({ page 
   await page.route("https://api.open-meteo.com/v1/forecast**", route =>
     route.fulfill({ status: 503, body: "Unavailable" })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#weather-description")).toHaveText("البيانات غير متاحة حالياً");
   await expect(page.locator("#weather-status")).toContainText("تعذر الاتصال بخدمة الطقس");
 });
@@ -299,7 +319,7 @@ test("rejects incomplete weather payloads without breaking the dashboard", async
   await page.route("https://api.open-meteo.com/v1/forecast**", route =>
     route.fulfill({ json: { current: { temperature_2m: 17 }, daily: {} } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#weather-description")).toHaveText("البيانات غير متاحة حالياً");
   await expect(page.locator("#weather-status")).toContainText("غير مكتملة أو غير صالحة");
 });
@@ -308,7 +328,7 @@ test("rejects geocoding results with out-of-range coordinates", async ({ page })
   await page.route("https://geocoding-api.open-meteo.com/v1/search**", route =>
     route.fulfill({ json: { results: [{ name: "Invalid place", latitude: 120, longitude: 10 }] } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#weather-search-input").fill("Invalid place");
   await page.locator("#weather-search-button").click();
   await expect(page.locator("#weather-status")).toContainText("إحداثيات غير صالحة");
@@ -319,7 +339,7 @@ test("rejects malformed exchange-rate responses", async ({ page }) => {
   await page.route("https://api.frankfurter.app/**", route =>
     route.fulfill({ json: { base: "USD", date: "not-a-date", rates: { USD: "110" } } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#currency-status")).toContainText("غير مكتملة أو غير صالحة");
 });
 
@@ -327,7 +347,7 @@ test("rejects malformed news response structures", async ({ page }) => {
   await page.route("https://api.gdeltproject.org/api/v2/doc/doc**", route =>
     route.fulfill({ json: { articles: { title: "Not an article list" } } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#news-list .news-placeholder")).toContainText("تعذر تحميل الأخبار");
   await expect(page.locator("#news-status")).toContainText("استجابة غير صالحة");
 });
@@ -336,7 +356,7 @@ test("rejects holiday records with impossible dates", async ({ page }) => {
   await page.route("https://date.nager.at/api/v3/PublicHolidays/**", route =>
     route.fulfill({ json: [{ date: "2026-02-31", localName: "تاريخ غير صالح", name: "Invalid date", types: ["Public"] }] })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#holiday-list")).toContainText("تعذر تحميل بيانات العطلات");
   await expect(page.locator("#holiday-status")).toContainText("لا تحتوي على تواريخ أو أسماء صالحة");
 });
@@ -345,7 +365,7 @@ test("shows a fallback when the news provider is unavailable", async ({ page }) 
   await page.route("https://api.gdeltproject.org/api/v2/doc/doc**", route =>
     route.fulfill({ status: 503, body: "Unavailable" })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#news-list .news-placeholder")).toContainText("تعذر تحميل الأخبار");
 });
 
@@ -360,14 +380,14 @@ test("escapes untrusted holiday type labels", async ({ page }) => {
       }]
     })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#holiday-list")).toContainText("<img src=x onerror=alert(1)>");
   await expect(page.locator("#holiday-list img")).toHaveCount(0);
 });
 
 
 test("switches between light and dark themes and persists the preference", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const theme = page.locator("#theme-toggle");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await theme.click();
@@ -380,7 +400,7 @@ test("switches between light and dark themes and persists the preference", async
 });
 
 test("converts current and forecast temperatures between Celsius and Fahrenheit", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#current-temp")).toHaveText("18°C");
   await page.locator("#unit-toggle").click();
   await expect(page.locator("#current-temp")).toHaveText("64°F");
@@ -393,7 +413,7 @@ test("converts current and forecast temperatures between Celsius and Fahrenheit"
 });
 
 test("refreshes weather, currency, news and holidays from the global refresh control", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#refresh-button").click();
   await expect(page.locator("#weather-status")).toContainText("تم تحديث الطقس بنجاح.");
   await expect(page.locator("#rate-date")).toHaveText("2026-11-13");
@@ -403,7 +423,7 @@ test("refreshes weather, currency, news and holidays from the global refresh con
 });
 
 test("exposes clear accessible labels for theme and temperature controls", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.getByRole("button", { name: "تفعيل الوضع الداكن" })).toBeVisible();
   await expect(page.getByRole("button", { name: "التحويل إلى فهرنهايت" })).toBeVisible();
   await expect(page.locator("#refresh-button")).toHaveAttribute("aria-label", "تحديث جميع البيانات");
@@ -429,7 +449,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
 
 
 test("manages tasks, filters them and persists changes locally", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#task-total")).toHaveText("0");
   await page.locator("#task-title").fill("إعداد تقرير المشروع");
   await page.locator("#task-due").fill("2026-12-01");
@@ -454,7 +474,7 @@ test("manages tasks, filters them and persists changes locally", async ({ page }
 });
 
 test("escapes task titles and validates empty submissions", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#task-form button[type=submit]").click();
   await expect(page.locator("#task-title")).toBeFocused();
   await expect(page.locator("#task-list .task-item")).toHaveCount(0);
@@ -465,7 +485,7 @@ test("escapes task titles and validates empty submissions", async ({ page }) => 
 });
 
 test("autosaves quick notes and restores them after reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#quick-notes").fill("خطة الأسبوع: مراجعة المشروع ثم نشر التحديثات.");
   await expect(page.locator("#notes-status")).toHaveText("تم الحفظ");
   await expect(page.locator("#notes-count")).toContainText(" / 5000");
@@ -474,7 +494,7 @@ test("autosaves quick notes and restores them after reload", async ({ page }) =>
 });
 
 test("starts, pauses and resets the focus timer", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#focus-time")).toHaveText("25:00");
   await page.locator("#focus-start").click();
   await expect(page.locator("#focus-start")).toHaveText("إيقاف مؤقت");
@@ -502,7 +522,7 @@ test("keeps the layout usable without horizontal page overflow on phone, tablet 
     { width: 1280, height: 800 },
     { width: 1440, height: 900 }
   ];
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   for (const size of sizes) {
     await page.setViewportSize(size);
     await page.waitForTimeout(80);
@@ -520,7 +540,7 @@ test("keeps the layout usable without horizontal page overflow on phone, tablet 
 
 test("provides scrollable bottom navigation and safe-area spacing on narrow phones", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const nav = page.locator(".main-nav");
   await expect(nav).toBeVisible();
   await expect(page.locator(".sidebar")).toHaveCSS("position", "fixed");
@@ -539,7 +559,7 @@ test("provides scrollable bottom navigation and safe-area spacing on narrow phon
 test("boots the dashboard through dedicated object-oriented feature controllers", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const controllers = await page.evaluate(() => ({
     app: window.datumApp?.constructor?.name,
     core: window.datumApp?.core?.constructor?.name,
@@ -579,7 +599,7 @@ test("boots the dashboard through dedicated object-oriented feature controllers"
 
 
 test("creates, counts, removes and persists a global event countdown", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#event-count")).toContainText("0");
   await page.locator("#event-title").fill("إطلاق Datum");
   await page.locator("#event-datetime").fill("2030-06-15T12:30");
@@ -597,7 +617,7 @@ test("creates, counts, removes and persists a global event countdown", async ({ 
 });
 
 test("exports saved global countdowns as a calendar import file", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#event-title").fill("موعد مؤتمر Datum");
   await page.locator("#event-datetime").fill("2030-06-15T12:30");
   await page.locator("#event-timezone").selectOption("Asia/Tokyo");
@@ -610,7 +630,7 @@ test("exports saved global countdowns as a calendar import file", async ({ page 
 });
 
 test("rejects nonexistent daylight-saving local times and past events", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#event-title").fill("وقت غير موجود");
   await page.locator("#event-datetime").fill("2027-03-28T02:30");
   await page.locator("#event-timezone").selectOption("Europe/Berlin");
@@ -624,7 +644,7 @@ test("rejects nonexistent daylight-saving local times and past events", async ({
 });
 
 test("includes saved countdown events in local backups and rejects malformed event data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const valid = { format: "datum-backup", schemaVersion: 1, app: "Datum",
     entries: { "datum-events-v1": JSON.stringify([{ id: "launch-1", title: "إطلاق", zone: "Europe/Berlin", at: "2030-06-15T10:00:00.000Z" }]) } };
   const invalid = { format: "datum-backup", schemaVersion: 1, app: "Datum",
@@ -642,7 +662,7 @@ test("includes saved countdown events in local backups and rejects malformed eve
 });
 
 test("opens the command center with Ctrl+K and filters navigation commands", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.keyboard.press("Control+k");
   await expect(page.locator("#command-dialog")).toBeVisible();
   await expect(page.locator("#command-search")).toBeFocused();
@@ -657,7 +677,7 @@ test("opens the command center with Ctrl+K and filters navigation commands", asy
 });
 
 test("supports slash shortcut, empty search feedback and Escape dismissal", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.keyboard.press("/");
   await expect(page.locator("#command-dialog")).toBeVisible();
   await page.locator("#command-search").fill("no matching datum command");
@@ -667,7 +687,7 @@ test("supports slash shortcut, empty search feedback and Escape dismissal", asyn
 });
 
 test("runs a quick action from the command center", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.keyboard.press("Control+k");
   await page.locator("#command-search").fill("تخصيص");
   await page.locator("#command-results .command-item").click();
@@ -676,7 +696,7 @@ test("runs a quick action from the command center", async ({ page }) => {
 
 
 test("finds shared business hours and displays both cities in the meeting planner", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#meeting-city").selectOption("Europe/London");
   await page.locator("#meeting-duration").selectOption("60");
   await page.locator("#meeting-find").click();
@@ -686,7 +706,7 @@ test("finds shared business hours and displays both cities in the meeting planne
 });
 
 test("supports a range of international time zones without relying on fixed UTC offsets", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const zones = await page.evaluate(() => [
     "Europe/London", "America/New_York", "Asia/Dubai", "Asia/Tokyo",
     "Australia/Sydney", "Africa/Cairo", "Asia/Riyadh", "Europe/Paris"
@@ -711,7 +731,7 @@ test("caches all application feature scripts in the versioned offline shell", as
 
 
 test("builds a local world briefing from weather, headlines and exchange data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#briefing-content .briefing-card")).toHaveCount(4);
   await expect(page.locator("#briefing-content")).toContainText("توقيت برلين");
   await expect(page.locator("#briefing-status")).toContainText("محلياً");
@@ -721,7 +741,7 @@ test("builds a local world briefing from weather, headlines and exchange data", 
 });
 
 test("adds the world briefing to command search and dashboard customization", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.keyboard.press("Control+k");
   await page.locator("#command-search").fill("موجز العالم");
   await expect(page.locator("#command-results .command-item")).toHaveCount(1);
@@ -733,7 +753,7 @@ test("adds the world briefing to command search and dashboard customization", as
 
 
 test("calculates a travel itinerary across time zones and estimates jet lag", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#travel-origin").selectOption("Europe/Berlin");
   await page.locator("#travel-destination").selectOption("America/New_York");
   await page.locator("#travel-departure").fill("2026-12-15T10:00");
@@ -746,7 +766,7 @@ test("calculates a travel itinerary across time zones and estimates jet lag", as
 });
 
 test("rejects a nonexistent local departure time during the daylight-saving transition", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#travel-origin").selectOption("Europe/Berlin");
   await page.locator("#travel-destination").selectOption("America/New_York");
   await page.locator("#travel-departure").fill("2026-03-29T02:30");
@@ -756,7 +776,7 @@ test("rejects a nonexistent local departure time during the daylight-saving tran
 });
 
 test("exports a Datum backup and safely restores allowlisted local data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.evaluate(() => {
     localStorage.setItem("datum-tasks-v1", JSON.stringify([{ id: "task-1", title: "مهمة النسخة", completed: false, priority: "high" }]));
     localStorage.setItem("datum-quick-notes-v1", "ملاحظة محفوظة");
@@ -797,7 +817,7 @@ test("exports a Datum backup and safely restores allowlisted local data", async 
 });
 
 test("accepts valid dated tasks and rejects impossible calendar dates in backups", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const validation = await page.evaluate(() => {
     const makePayload = due => ({
       format: "datum-backup", schemaVersion: 1, app: "Datum",
@@ -823,7 +843,7 @@ test("accepts valid dated tasks and rejects impossible calendar dates in backups
 });
 
 test("rejects malformed backup structures before enabling restore", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const invalidPayloads = [
     {
       format: "datum-backup", schemaVersion: 1, app: "Datum",
@@ -854,7 +874,7 @@ test("rejects malformed backup structures before enabling restore", async ({ pag
 });
 
 test("rejects backup files containing unknown keys without enabling restore", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const payload = {
     format: "datum-backup", schemaVersion: 1, app: "Datum",
     entries: { "untrusted-key": "do not import" }
@@ -870,7 +890,7 @@ test("rejects backup files containing unknown keys without enabling restore", as
 
 
 test("exports RFC-compliant calendar text with escaped Unicode summaries and UTC instants", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   const title = "مؤتمر,Datum; " + "اختبار".repeat(10);
   await page.locator("#event-title").fill(title);
   await page.locator("#event-datetime").fill("2030-06-15T12:30");
@@ -898,7 +918,7 @@ test("exports RFC-compliant calendar text with escaped Unicode summaries and UTC
 
 
 test("restores the last valid weather payload with an explicit saved-data timestamp", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#weather-status")).toContainText("تم تحديث الطقس بنجاح");
   await page.route("https://api.open-meteo.com/v1/forecast**", route => route.abort());
   await page.locator("#refresh-button").click();
@@ -908,7 +928,7 @@ test("restores the last valid weather payload with an explicit saved-data timest
 });
 
 test("restores saved holiday records when the provider is unavailable", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#holiday-list .holiday-item")).toHaveCount(1);
   await page.route("https://date.nager.at/**", route => route.abort());
   await page.locator("#holiday-load").click();
@@ -921,7 +941,7 @@ test("restores saved news headlines after a provider failure without presenting 
   await page.route("https://api.gdeltproject.org/**", route =>
     route.fulfill({ json: { articles: [{ title: "عنوان محفوظ للاختبار", url: "https://example.com/story", domain: "example.com", seendate: "20261218T090000Z" }] } })
   );
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#news-list")).toContainText("عنوان محفوظ للاختبار");
   await page.route("https://api.gdeltproject.org/**", route => route.abort());
   await page.locator("#news-refresh").click();
@@ -931,7 +951,7 @@ test("restores saved news headlines after a provider failure without presenting 
 });
 
 test("does not overwrite a valid currency cache with an invalid provider response", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.locator("#currency-status").waitFor({ state: "visible" });
   await expect(page.locator("#currency-status")).toContainText("السعر المرجعي بتاريخ");
   await page.route("https://api.frankfurter.app/**", route =>
@@ -944,7 +964,7 @@ test("does not overwrite a valid currency cache with an invalid provider respons
 
 
 test("shows local diagnostics for the four external data providers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await expect(page.locator("#data-diagnostics")).toBeVisible();
   await expect(page.locator("#data-diagnostics-list .diagnostic-row")).toHaveCount(4);
   await expect(page.locator("#data-diagnostics-list")).toContainText("Open-Meteo");
@@ -956,7 +976,7 @@ test("shows local diagnostics for the four external data providers", async ({ pa
 
 
 test("retries a transient weather network failure before falling back to cached data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   let attempts = 0;
   await page.route("https://api.open-meteo.com/v1/forecast**", route => {
     attempts += 1;
@@ -970,7 +990,7 @@ test("retries a transient weather network failure before falling back to cached 
 });
 
 test("aborts a stalled provider request after its configured timeout", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/fixtures/dashboard.html");
   await page.route("https://timeout.example.test/**", () => {});
   const message = await page.evaluate(async () => {
     try {
