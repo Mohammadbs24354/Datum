@@ -16,7 +16,7 @@ applyLayout(layout) {
     if (section) section.hidden = !visible;
     document.querySelectorAll(".nav-link").forEach(navLink => {
       if (navLink.dataset.pageSections) {
-        const pageSections = navLink.dataset.pageSections.split(/\\s+/).filter(Boolean);
+        const pageSections = navLink.dataset.pageSections.split(" ").filter(Boolean);
         navLink.hidden = pageSections.length > 0 && pageSections.every(id => layout[id] === false);
       } else if (navLink.getAttribute("href")?.startsWith("#")) {
         const sectionId = navLink.getAttribute("href").slice(1);
