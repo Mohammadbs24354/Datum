@@ -84,6 +84,23 @@ test("navigates between independent pages using the shared navbar", async ({ pag
   await expect(page.locator("#backup-center")).toBeVisible();
 });
 
+test("adds, refreshes and removes cities in the local weather watchlist", async ({ page }) => {
+  await page.goto("/weather.html");
+  await expect(page.locator("#city-watchlist-grid")).toBeVisible();
+  await page.locator("#city-watchlist-input").fill("Cairo");
+  await page.locator("#city-watchlist-form button[type=submit]").click();
+  const card = page.locator(".city-watch-card");
+  await expect(card).toHaveCount(1);
+  await expect(card.locator("h3")).toContainText("القاهرة");
+  await expect(card.locator(".city-card-temp")).toHaveText("18°");
+  await expect(card.locator(".city-card-details")).toContainText("العظمى 19°");
+  await card.locator('button[data-city-action="refresh"]').click();
+  await expect(card.locator(".city-card-temp")).toHaveText("18°");
+  await card.locator('button[data-city-action="remove"]').click();
+  await expect(page.locator(".city-watch-card")).toHaveCount(0);
+  await expect(page.locator(".city-watchlist-empty")).toBeVisible();
+});
+
 test("keeps navigation and document structure free from duplicate identifiers and broken targets", async ({ page }) => {
   await page.goto("/tests/fixtures/dashboard.html");
   const audit = await page.evaluate(() => {
@@ -445,7 +462,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v12");
+  expect(workerSource).toContain("datum-shell-v13");
   expect(workerSource).toContain("cache.put(request, copy)");
   expect(workerSource).toContain("caches.match(request)");
 
