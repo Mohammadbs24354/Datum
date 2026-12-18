@@ -16,7 +16,7 @@ async loadHolidays() {
     if (requestId !== holidayRequestId) return;
     if (!Array.isArray(holidays)) throw new Error("أعادت خدمة العطلات استجابة غير صالحة.");
     const validHolidays = holidays.filter(holiday => {
-      if (!holiday || typeof holiday.date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(holiday.date)) return false;
+      if (!holiday || typeof holiday.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(holiday.date)) return false;
       const parsed = new Date(holiday.date + "T00:00:00Z");
       return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === holiday.date &&
         (typeof holiday.localName === "string" || typeof holiday.name === "string");
