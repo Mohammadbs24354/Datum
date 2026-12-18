@@ -29,6 +29,26 @@ async loadHolidays() {
       status.textContent = "لا توجد نتائج.";
       return;
     }
+    DataFreshness.write("holidays:" + country + ":" + year, { holidays: validHolidays });
+    this.renderHolidayList(validHolidays, country, year, status, "fresh");
+
+  } catch (error) {
+    if (requestId !== holidayRequestId) return;
+    const cached = DataFreshness.read("holidays:" + country + ":" + year);
+    const holidays = cached?.data?.holidays;
+    if (Array.isArray(holidays) && holidays.length && holidays.every(holiday =>
+      holiday && typeof holiday.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(holiday.date) &&
+      typeof (holiday.localName || holiday.name) === "string")) {
+      this.renderHolidayList(holidays, country, year, status, DataFreshness.label(cached.savedAt));
+      return;
+    }
+    list.innerHTML = '<p class="muted">تعذر تحميل بيانات العطلات حالياً.</p>';
+    status.textContent = error.message || "حدث خطأ أثناء تحميل التقويم.";
+  }
+}
+
+renderHolidayList(validHolidays, country, year, status, freshness) {
+    const list = document.getElementById("holiday-list");
     list.innerHTML = validHolidays.map(holiday => {
       const date = new Date(holiday.date + "T12:00:00");
       const formatted = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long" }).format(date);
@@ -37,12 +57,10 @@ async loadHolidays() {
       const types = Array.isArray(holiday.types) ? holiday.types.map(escapeHtml).join(" · ") : "";
       return `<article class="holiday-item"><div class="holiday-date"><strong>${date.getDate()}</strong><span>${new Intl.DateTimeFormat("ar", { month: "short" }).format(date)}</span></div><div class="holiday-description"><b>${localName}</b><span>${englishName}</span></div><small>${formatted} · ${types}</small></article>`;
     }).join("");
-    status.textContent = `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}.`;
-  } catch (error) {
-    if (requestId !== holidayRequestId) return;
-    list.innerHTML = '<p class="muted">تعذر تحميل بيانات العطلات حالياً.</p>';
-    status.textContent = error.message || "حدث خطأ أثناء تحميل التقويم.";
-  }
+    const prefix = freshness === "fresh" ? "تم العثور" : DataFreshness.label(Number.NaN);
+    status.textContent = freshness === "fresh"
+      ? `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}.`
+      : freshness + " — تعذر الاتصال بالمصدر؛ تُعرض بيانات العطلات المحفوظة.";
 }
 
 initDateTools() {
