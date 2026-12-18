@@ -187,6 +187,7 @@ class BackupManager {
   }
 
   init() {
+    if (!this.fileInput || !this.restoreButton || !this.status || !this.preview) return;
     document.getElementById("backup-export").addEventListener("click", () => this.exportBackup());
     this.fileInput.addEventListener("change", () => this.inspectFile(this.fileInput.files?.[0]));
     this.restoreButton.addEventListener("click", () => this.restore());
