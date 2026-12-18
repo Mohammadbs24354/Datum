@@ -53,6 +53,7 @@ renderTasks() {
 
 initProductivity() {
   const form = document.getElementById("task-form");
+  if (!form) return;
   const title = document.getElementById("task-title");
   const due = document.getElementById("task-due");
   const priority = document.getElementById("task-priority");
