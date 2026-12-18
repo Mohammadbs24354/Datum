@@ -166,6 +166,14 @@
         </div>
       </section>
 
+      <section class="section-block" id="data-diagnostics">
+        <div class="section-heading"><div><p class="eyebrow">شفافية مصادر البيانات</p><h2>حالة الخدمات والتشخيص</h2></div><span class="section-note">معلومات محلية · لا يتم إرسال أي قياسات</span></div>
+        <div class="diagnostics-panel">
+          <div class="diagnostics-intro"><strong>هل البيانات مباشرة أم محفوظة؟</strong><p>يعرض Datum نتيجة آخر اتصال بكل مصدر، وزمن الطلب، وما إذا كانت الواجهة تستخدم نسخة محفوظة. أوقات الفحص محلية على هذا الجهاز.</p></div>
+          <div id="data-diagnostics-list" class="diagnostics-list" aria-live="polite"></div>
+        </div>
+      </section>
+
       <section class="section-block" id="weather">
         <div class="section-heading"><div><p class="eyebrow">حالة الجو الآن</p><h2>الطقس والتوقعات</h2></div><span class="section-note">مصدر البيانات: Open-Meteo</span></div>
         <div class="weather-layout">
@@ -319,6 +327,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/data-freshness.js"></script>
+  <script src="js/data-diagnostics.js"></script>
   <script src="js/state.js"></script>
   <script src="js/core.js"></script>
   <script src="js/pwa.js"></script>
