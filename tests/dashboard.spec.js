@@ -903,7 +903,7 @@ test("restores the last valid weather payload with an explicit saved-data timest
   await page.route("https://api.open-meteo.com/v1/forecast**", route => route.abort());
   await page.locator("#refresh-button").click();
   await expect(page.locator("#weather-status")).toContainText("بيانات محفوظة");
-  await expect(page.locator("#weather-status")).toContainText("آخر تحديث");
+  await expect(page.locator("#weather-status")).toContainText("آخر استلام ناجح");
   await expect(page.locator("#current-temp")).toHaveText("18°C");
 });
 
