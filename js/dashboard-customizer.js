@@ -14,8 +14,10 @@ applyLayout(layout) {
     input.checked = visible;
     const section = document.getElementById(sectionId);
     if (section) section.hidden = !visible;
-    const navLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
-    if (navLink) navLink.hidden = !visible;
+    document.querySelectorAll(".nav-link[data-page-sections]").forEach(navLink => {
+      const pageSections = navLink.dataset.pageSections.split(/\s+/).filter(Boolean);
+      navLink.hidden = pageSections.length > 0 && pageSections.every(id => layout[id] === false);
+    });
   });
 }
 initCustomizer() {
