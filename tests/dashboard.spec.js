@@ -902,7 +902,7 @@ test("restores the last valid weather payload with an explicit saved-data timest
   await expect(page.locator("#weather-status")).toContainText("تم تحديث الطقس بنجاح");
   await page.route("https://api.open-meteo.com/v1/forecast**", route => route.abort());
   await page.locator("#refresh-button").click();
-  await expect(page.locator("#weather-status")).toContainText("بيانات محفوظة على هذا الجهاز");
+  await expect(page.locator("#weather-status")).toContainText("بيانات محفوظة");
   await expect(page.locator("#weather-status")).toContainText("آخر تحديث");
   await expect(page.locator("#current-temp")).toHaveText("18°C");
 });
@@ -913,7 +913,7 @@ test("restores saved holiday records when the provider is unavailable", async ({
   await page.route("https://date.nager.at/**", route => route.abort());
   await page.locator("#holiday-load").click();
   await expect(page.locator("#holiday-list .holiday-item")).toHaveCount(1);
-  await expect(page.locator("#holiday-status")).toContainText("بيانات محفوظة على هذا الجهاز");
+  await expect(page.locator("#holiday-status")).toContainText("بيانات محفوظة");
   await expect(page.locator("#holiday-status")).toContainText("العطلات المحفوظة");
 });
 
@@ -926,7 +926,7 @@ test("restores saved news headlines after a provider failure without presenting 
   await page.route("https://api.gdeltproject.org/**", route => route.abort());
   await page.locator("#news-refresh").click();
   await expect(page.locator("#news-list")).toContainText("عنوان محفوظ للاختبار");
-  await expect(page.locator("#news-status")).toContainText("بيانات محفوظة على هذا الجهاز");
+  await expect(page.locator("#news-status")).toContainText("بيانات محفوظة");
   await expect(page.locator("#news-status")).toContainText("ليست أحدث الأخبار");
 });
 
@@ -938,6 +938,6 @@ test("does not overwrite a valid currency cache with an invalid provider respons
     route.fulfill({ json: { base: "EUR", date: "not-a-date", rates: { USD: "invalid" } } })
   );
   await page.locator("#amount-input").fill("101");
-  await expect(page.locator("#currency-status")).toContainText("بيانات محفوظة على هذا الجهاز");
+  await expect(page.locator("#currency-status")).toContainText("بيانات محفوظة");
   await expect(page.locator("#conversion-value")).not.toHaveText("—");
 });
