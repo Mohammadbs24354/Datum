@@ -107,7 +107,7 @@ async function syncTripWeather(trip){
        !target.record.weatherNote.includes("لم تصدر") && !target.record.weatherNote.includes("لم تصبح")) continue;
       if(offset < 0 || offset >= TRIP_WEATHER_FORECAST_DAYS){
         target.record.weatherNote = offset >= TRIP_WEATHER_FORECAST_DAYS
-          ? "⏳ لم تصدر توقعات الطقس لهذا التاريخ بعد. سيبحث Datum عنها تلقائياً عندما يدخل التاريخ ضمن نافذة التوقعات (16 يوماً)."
+          ? "⏳ لم تصدر توقعات الطقس لهذا التاريخ بعد. سيعيد Datum فحصها تلقائياً عند فتح الرحلة أو تعديلها بعد دخول التاريخ ضمن نافذة التوقعات (16 يوماً)."
           : "ℹ️ تاريخ النشاط مضى؛ لا تتوفر توقعات مستقبلية لهذا اليوم.";
         target.record.weatherSyncKey = syncKey;
         changed = true;
@@ -126,6 +126,7 @@ async function syncTripWeather(trip){
             target.record.weatherNote = note;
             target.record.weatherSyncKey = target.date + "|" + target.place.toLowerCase();
             target.record.weatherCoords = {latitude:coords.latitude,longitude:coords.longitude};
+            if("visitDate" in target.record){target.record.lat=coords.latitude;target.record.lng=coords.longitude;}
             changed = true;
           }else{
             target.record.weatherNote = "⏳ توقعات هذا التاريخ لم تصبح متاحة بعد؛ ستُحدّث تلقائياً لاحقاً.";
