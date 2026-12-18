@@ -65,7 +65,7 @@ test("navigates between independent pages using the shared navbar", async ({ pag
   await expect(page.locator("h1")).toHaveText("نظرة عامة");
   await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "index.html");
   await page.locator('.main-nav a[href="weather.html"]').click();
-  await expect(page.getByRole("heading", { name: "الطقس والخرائط" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "الطقس والخرائط" }).first()).toBeVisible();
   await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "weather.html");
   await expect(page.locator("#weather")).toBeVisible();
   await expect(page.locator("#map")).toBeVisible();
@@ -1030,4 +1030,22 @@ test("aborts a stalled provider request after its configured timeout", async ({ 
     }
   });
   expect(message).toContain("انتهت مهلة الاتصال");
+});
+
+
+test("opens the integrated Travel Planner and persists a newly created trip", async ({ page }) => {
+  await page.route("https://cdn.jsdelivr.net/**", route => route.abort());
+  await page.route("https://cdnjs.cloudflare.com/**", route => route.abort());
+  await page.goto("/travel.html");
+  await expect(page).toHaveTitle("Travel Planner");
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Berlin to Rome");
+  await page.locator("#m-country").fill("Italy");
+  await page.locator("#m-save").click();
+  await expect(page.locator("#topbarTrip")).toContainText("Berlin to Rome");
+  await page.locator('[data-section="budget"]').click();
+  await expect(page.locator("#content")).toContainText("Budget Planner");
+  await page.reload();
+  await expect(page.locator("#topbarTrip")).toContainText("Berlin to Rome");
+  await expect(page.locator(".datum-return-link")).toHaveAttribute("href", "./index.html");
 });

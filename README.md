@@ -142,3 +142,8 @@ The backup center exports only known Datum-owned local-storage keys: preferences
 ## Publish with GitHub Pages
 
 The publishing workflow copies only the static website files to the `gh-pages` branch. To make the site publicly available, enable GitHub Pages once in repository settings: **Settings → Pages → Build and deployment → Deploy from a branch → gh-pages → /(root)**. The workflow does not attempt to create or change repository Pages settings because that requires repository administration permission not granted to the Actions integration.
+
+
+## Integrated Travel Planner
+
+The original standalone `Travel-Planner` application is integrated at `travel.html` under the `travel/` directory. It retains multiple trips, budgets and expenses, day-by-day itineraries, destinations, hotels, transportation, packing checklists, travel documents, an interactive map, notes, drag-and-drop ordering, dark mode and PDF export. Trip data is stored separately in the browser under `travelPlanner.v1`; it does not overwrite Datum dashboard data. Open **تخطيط الرحلات** from the shared navigation or visit `travel.html` directly. Map tiles/geocoding and CDN libraries require an internet connection; the first-party travel application shell is included in the service-worker cache.
