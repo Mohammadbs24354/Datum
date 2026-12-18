@@ -94,9 +94,14 @@ test("adds, refreshes and removes cities in the local weather watchlist", async 
   await expect(card.locator("h3")).toContainText("القاهرة");
   await expect(card.locator(".city-card-temp")).toHaveText("18°");
   await expect(card.locator(".city-card-details")).toContainText("العظمى 19°");
-  await card.locator('button[data-city-action="refresh"]').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("datum-city-watchlist-v1") || "[]").length)).toBe(1);
+  await page.reload();
+  await expect(page.locator(".city-watch-card")).toHaveCount(1);
+  await expect(page.locator(".city-watch-card h3")).toContainText("القاهرة");
+  const restoredCard = page.locator(".city-watch-card");
+  await restoredCard.locator('button[data-city-action="refresh"]').click();
   await expect(card.locator(".city-card-temp")).toHaveText("18°");
-  await card.locator('button[data-city-action="remove"]').click();
+  await restoredCard.locator('button[data-city-action="remove"]').click();
   await expect(page.locator(".city-watch-card")).toHaveCount(0);
   await expect(page.locator(".city-watchlist-empty")).toBeVisible();
 });
