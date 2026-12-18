@@ -66,16 +66,20 @@ test("navigates between independent pages using the shared navbar", async ({ pag
   await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "index.html");
   await page.locator('.main-nav a[href="weather.html"]').click();
   await expect(page.getByRole("heading", { name: "الطقس والخرائط" })).toBeVisible();
+  await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "weather.html");
   await expect(page.locator("#weather")).toBeVisible();
   await expect(page.locator("#map")).toBeVisible();
   await expect(page.locator("#currency")).toHaveCount(0);
   await page.locator('.main-nav a[href="world.html"]').click();
+  await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "world.html");
   await expect(page.locator("#currency")).toBeVisible();
   await expect(page.locator("#world-news")).toBeVisible();
   await page.locator('.main-nav a[href="calendar.html"]').click();
+  await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "calendar.html");
   await expect(page.locator("#calendar")).toBeVisible();
   await expect(page.locator("#date-tools")).toBeVisible();
   await page.locator('.main-nav a[href="workspace.html"]').click();
+  await expect(page.locator(".main-nav .nav-link.active")).toHaveAttribute("href", "workspace.html");
   await expect(page.locator("#productivity")).toBeVisible();
   await expect(page.locator("#backup-center")).toBeVisible();
 });
@@ -441,7 +445,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v11");
+  expect(workerSource).toContain("datum-shell-v12");
 
   const iconResponse = await request.get("/assets/datum-icon.svg");
   expect(iconResponse.ok()).toBeTruthy();
