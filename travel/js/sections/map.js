@@ -2,7 +2,7 @@
 
 let _leafletMap = null;
 
-async function geocode(query){
+async function geocodeTripLocation(query){
   if(!query || !query.trim()) return null;
   try{
     const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query);

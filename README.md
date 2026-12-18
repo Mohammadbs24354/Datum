@@ -17,6 +17,7 @@ Datum is organized into five independent documents connected by a shared respons
 - Global meeting planner that finds shared weekday business hours between Berlin and eight international time zones, with daylight-saving changes handled by IANA timezone data.
 - Global event countdowns for trips, meetings and launches across 18 time zones. Events are stored locally, sorted by their real instant, and reject nonexistent local times during daylight-saving transitions.
 - Travel planner for 14 international time zones, converting local departure to destination arrival and estimating jet-lag intensity with practical adjustment guidance.
+- Integrated trip-destination weather: select a saved destination to load its current conditions, short forecast and European air-quality readings (AQI, PM2.5 and PM10); resolved coordinates are saved to the destination and reused by the trip map.
 - Local backup and restore for Datum tasks, notes, favorites, preferences and dashboard layout. Backup files are validated before import and never uploaded to a server.
 - World briefing that combines the dashboard's loaded weather, news headlines, exchange-rate reference and Berlin local time into a copyable, transparent snapshot. It runs locally and does not claim AI-generated analysis.
 - Current weather, five-day forecast, sunrise, sunset and daily maximum UV index.
