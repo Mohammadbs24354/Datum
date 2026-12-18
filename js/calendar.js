@@ -14,12 +14,22 @@ async loadHolidays() {
     if (!response.ok) throw new Error("لم تتوفر بيانات العطلات لهذه الدولة والسنة.");
     const holidays = await response.json();
     if (requestId !== holidayRequestId) return;
-    if (!Array.isArray(holidays) || holidays.length === 0) {
+    if (!Array.isArray(holidays)) throw new Error("أعادت خدمة العطلات استجابة غير صالحة.");
+    const validHolidays = holidays.filter(holiday => {
+      if (!holiday || typeof holiday.date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(holiday.date)) return false;
+      const parsed = new Date(holiday.date + "T00:00:00Z");
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === holiday.date &&
+        (typeof holiday.localName === "string" || typeof holiday.name === "string");
+    });
+    if (holidays.length > 0 && validHolidays.length === 0) {
+      throw new Error("بيانات العطلات المستلمة لا تحتوي على تواريخ أو أسماء صالحة.");
+    }
+    if (validHolidays.length === 0) {
       list.innerHTML = '<p class="muted">لا توجد عطلات مسجلة في هذه الفترة.</p>';
       status.textContent = "لا توجد نتائج.";
       return;
     }
-    list.innerHTML = holidays.map(holiday => {
+    list.innerHTML = validHolidays.map(holiday => {
       const date = new Date(holiday.date + "T12:00:00");
       const formatted = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long" }).format(date);
       const localName = String(holiday.localName || holiday.name || "عطلة رسمية").replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
@@ -27,7 +37,7 @@ async loadHolidays() {
       const types = Array.isArray(holiday.types) ? holiday.types.map(escapeHtml).join(" · ") : "";
       return `<article class="holiday-item"><div class="holiday-date"><strong>${date.getDate()}</strong><span>${new Intl.DateTimeFormat("ar", { month: "short" }).format(date)}</span></div><div class="holiday-description"><b>${localName}</b><span>${englishName}</span></div><small>${formatted} · ${types}</small></article>`;
     }).join("");
-    status.textContent = `تم العثور على ${holidays.length} مناسبة رسمية في ${countryNames[country]} لعام ${year}.`;
+    status.textContent = `تم العثور على ${validHolidays.length} مناسبة رسمية في ${countryNames[country] || country} لعام ${year}.`;
   } catch (error) {
     if (requestId !== holidayRequestId) return;
     list.innerHTML = '<p class="muted">تعذر تحميل بيانات العطلات حالياً.</p>';
