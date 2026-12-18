@@ -40,7 +40,7 @@ async convertCurrency() {
     document.getElementById("conversion-value").textContent = new Intl.NumberFormat("ar", { maximumFractionDigits: 2 }).format(converted) + " " + to;
     document.getElementById("conversion-rate").textContent = `1 ${from} (${currencyNames[from]}) = ${new Intl.NumberFormat("en", { maximumFractionDigits: 5 }).format(rate)} ${to}`;
     document.getElementById("rate-date").textContent = data.date || "—";
-    status.textContent = "السعر المرجعي بتاريخ " + (data.date || "غير محدد") + ".";
+    status.textContent = "السعر المرجعي بتاريخ " + (data.date || "غير محدد") + ". " + DataFreshness.updatedAtLabel();
   } catch (error) {
     if (requestId !== currencyRequestId) return;
     const cached = DataFreshness.read("currency:" + from + ":" + to);
@@ -89,7 +89,7 @@ async loadWorldNews() {
     }
     DataFreshness.write("news:" + query.toLowerCase(), { articles });
     list.innerHTML = this.renderNewsArticles(articles);
-    status.textContent = `تم العثور على ${articles.length} عناوين. الأخبار وروابطها من مصادر خارجية.`;
+    status.textContent = `تم العثور على ${articles.length} عناوين. الأخبار وروابطها من مصادر خارجية. ` + DataFreshness.updatedAtLabel();
   } catch (error) {
     if (requestId !== newsRequestId) return;
     const cached = DataFreshness.read("news:" + query.toLowerCase());
