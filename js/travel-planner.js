@@ -128,6 +128,7 @@ class TravelPlanner {
 
   init() {
     const origin = document.getElementById("travel-origin");
+    if (!origin) return;
     const destination = document.getElementById("travel-destination");
     this.zones.forEach(([zone, name]) => {
       [origin, destination].forEach(select => {
