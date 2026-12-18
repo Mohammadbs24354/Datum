@@ -87,6 +87,7 @@ class WorldBriefing {
   }
 
   init() {
+    if (!this.container || !this.status || !this.refreshButton || !this.copyButton) return;
     this.refreshButton.addEventListener("click", () => this.render());
     this.copyButton.addEventListener("click", () => this.copy());
     this.render();
