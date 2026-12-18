@@ -38,6 +38,8 @@ async loadHolidays() {
     const holidays = cached?.data?.holidays;
     if (Array.isArray(holidays) && holidays.length && holidays.every(holiday =>
       holiday && typeof holiday.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(holiday.date) &&
+      !Number.isNaN(Date.parse(holiday.date + "T00:00:00Z")) &&
+      new Date(holiday.date + "T00:00:00Z").toISOString().slice(0, 10) === holiday.date &&
       typeof (holiday.localName || holiday.name) === "string")) {
       this.renderHolidayList(holidays, country, year, status, DataFreshness.label(cached.savedAt));
       return;
