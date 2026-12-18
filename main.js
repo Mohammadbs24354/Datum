@@ -18,63 +18,43 @@ class DatumApplication {
   }
 
   bindEvents() {
-    document.getElementById("weather-search-button").addEventListener("click", () => searchLocation("weather-search-input", "weather-status", true));
-    document.getElementById("weather-search-input").addEventListener("keydown", event => { if (event.key === "Enter") searchLocation("weather-search-input", "weather-status", true); });
-    document.getElementById("map-search-button").addEventListener("click", () => searchLocation("map-search-input", "map-status", true));
-    document.getElementById("map-search-input").addEventListener("keydown", event => { if (event.key === "Enter") searchLocation("map-search-input", "map-status", true); });
-    document.getElementById("locate-button").addEventListener("click", () => {
-      const status = document.getElementById("map-status");
-      if (!navigator.geolocation) { status.textContent = "المتصفح لا يدعم تحديد الموقع."; return; }
-      status.textContent = "يرجى السماح بالوصول إلى موقعك…";
-      navigator.geolocation.getCurrentPosition(async position => {
-        const { latitude, longitude } = position.coords;
-        const name = await reverseGeocode(latitude, longitude);
-        setLocation({ name, latitude, longitude });
-        status.textContent = "تم تحديد موقعك الحالي.";
-      }, () => { status.textContent = "لم نتمكن من تحديد موقعك. تحقق من الأذونات."; }, { enableHighAccuracy: true, timeout: 10000 });
+    const on = (id, event, handler) => document.getElementById(id)?.addEventListener(event, handler);
+    on("weather-search-button","click",()=>searchLocation("weather-search-input","weather-status",true));
+    on("weather-search-input","keydown",event=>{if(event.key==="Enter")searchLocation("weather-search-input","weather-status",true);});
+    on("map-search-button","click",()=>searchLocation("map-search-input","map-status",true));
+    on("map-search-input","keydown",event=>{if(event.key==="Enter")searchLocation("map-search-input","map-status",true);});
+    on("locate-button","click",()=>{
+      const status=document.getElementById("map-status");
+      if(!navigator.geolocation){if(status)status.textContent="المتصفح لا يدعم تحديد الموقع.";return;}
+      if(status)status.textContent="يرجى السماح بالوصول إلى موقعك…";
+      navigator.geolocation.getCurrentPosition(async position=>{
+        const {latitude,longitude}=position.coords;const name=await reverseGeocode(latitude,longitude);
+        setLocation({name,latitude,longitude});if(status)status.textContent="تم تحديد موقعك الحالي.";
+      },()=>{if(status)status.textContent="لم نتمكن من تحديد موقعك. تحقق من الأذونات."},{enableHighAccuracy:true,timeout:10000});
     });
-    document.getElementById("refresh-button").addEventListener("click", refreshAllData);
-    
-    document.getElementById("amount-input").addEventListener("input", convertCurrency);
-    document.getElementById("from-currency").addEventListener("change", convertCurrency);
-    document.getElementById("to-currency").addEventListener("change", convertCurrency);
-    document.getElementById("swap-currencies").addEventListener("click", () => {
-      const from = document.getElementById("from-currency");
-      const to = document.getElementById("to-currency");
-      const previous = from.value;
-      from.value = to.value;
-      to.value = previous;
-      convertCurrency();
-    });
-    document.getElementById("news-search-button").addEventListener("click", loadWorldNews);
-    document.getElementById("news-refresh").addEventListener("click", loadWorldNews);
-    document.getElementById("news-query").addEventListener("keydown", event => { if (event.key === "Enter") loadWorldNews(); });
-    document.getElementById("holiday-load").addEventListener("click", loadHolidays);
-    document.getElementById("holiday-country").addEventListener("change", loadHolidays);
-    document.getElementById("holiday-year").addEventListener("change", loadHolidays);
+    on("refresh-button","click",refreshAllData);
+    on("amount-input","input",convertCurrency);on("from-currency","change",convertCurrency);on("to-currency","change",convertCurrency);
+    on("swap-currencies","click",()=>{const from=document.getElementById("from-currency"),to=document.getElementById("to-currency");if(!from||!to)return;const old=from.value;from.value=to.value;to.value=old;convertCurrency();});
+    on("news-search-button","click",loadWorldNews);on("news-refresh","click",loadWorldNews);
+    on("news-query","keydown",event=>{if(event.key==="Enter")loadWorldNews();});
+    on("holiday-load","click",loadHolidays);on("holiday-country","change",loadHolidays);on("holiday-year","change",loadHolidays);
   }
-
   start() {
-    this.bindEvents();
-    this.commandCenter.init();
-    this.meetingPlanner.init();
-    this.eventCountdown.init();
-    this.worldBriefing.init();
-    this.travelPlanner.init();
-    this.backupManager.init();
-    initDashboardPreferences();
-    initPwa();
-    updateClocks();
-    setInterval(updateClocks, 1000);
-    initDateTools();
-    initCustomizer();
-    initProductivity();
-    initFavorites();
-    initMap();
-    fetchWeather(DEFAULT_LOCATION.latitude, DEFAULT_LOCATION.longitude, DEFAULT_LOCATION.name);
-    convertCurrency();
-    loadWorldNews();
-    loadHolidays();
+    this.bindEvents();this.commandCenter.init();initDashboardPreferences();initPwa();initCustomizer();updateClocks();
+    if(document.getElementById("clock-grid"))window.setInterval(updateClocks,1000);
+    if(document.getElementById("meeting-planner"))this.meetingPlanner.init();
+    if(document.getElementById("event-form"))this.eventCountdown.init();
+    if(document.getElementById("world-briefing"))this.worldBriefing.init();
+    if(document.getElementById("travel-planner"))this.travelPlanner.init();
+    if(document.getElementById("backup-center"))this.backupManager.init();
+    if(document.getElementById("date-picker"))initDateTools();
+    if(document.getElementById("task-form"))initProductivity();
+    if(document.getElementById("favorite-places"))initFavorites();
+    if(document.getElementById("map"))initMap();
+    if(document.getElementById("weather"))fetchWeather(DEFAULT_LOCATION.latitude,DEFAULT_LOCATION.longitude,DEFAULT_LOCATION.name);
+    if(document.getElementById("amount-input"))convertCurrency();
+    if(document.getElementById("news-query"))loadWorldNews();
+    if(document.getElementById("holiday-country"))loadHolidays();
   }
 }
 
