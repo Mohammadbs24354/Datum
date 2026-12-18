@@ -25,7 +25,7 @@ async convertCurrency() {
   try {
     const url = new URL("https://api.frankfurter.app/latest");
     url.search = new URLSearchParams({ amount: "1", from, to }).toString();
-    const response = await fetch(url);
+    const response = await fetchWithRetry(url);
     if (!response.ok) throw new Error("خدمة أسعار الصرف غير متاحة حالياً.");
     const data = await response.json();
     if (requestId !== currencyRequestId) return;
