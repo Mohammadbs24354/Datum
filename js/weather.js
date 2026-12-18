@@ -13,6 +13,7 @@ async fetchWeather(latitude, longitude, placeName) {
   const requestId = ++weatherRequestId;
   const status = document.getElementById("weather-status");
   status.textContent = "جارٍ جلب بيانات الطقس…";
+  const diagnostic = DataDiagnostics.begin("weather");
   try {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
     url.search = new URLSearchParams({
@@ -27,16 +28,19 @@ async fetchWeather(latitude, longitude, placeName) {
     if (requestId !== weatherRequestId) return;
     if (!this.validateWeatherPayload(data)) throw new Error("استجابة خدمة الطقس غير مكتملة أو غير صالحة.");
     DataFreshness.write("weather:" + latitude.toFixed(3) + ":" + longitude.toFixed(3), { payload: data, placeName });
+    DataDiagnostics.live(diagnostic);
     this.renderWeather(data, placeName, "تم تحديث الطقس بنجاح. " + DataFreshness.updatedAtLabel());
     return;
   } catch (error) {
     if (requestId !== weatherRequestId) return;
     const cached = DataFreshness.read("weather:" + latitude.toFixed(3) + ":" + longitude.toFixed(3));
     if (cached?.data?.payload && this.validateWeatherPayload(cached.data.payload)) {
+      DataDiagnostics.cached(diagnostic, error.message);
       this.renderWeather(cached.data.payload, cached.data.placeName || placeName,
         DataFreshness.label(cached.savedAt) + " — تعذر الاتصال بالمصدر؛ تُعرض آخر بيانات سليمة.");
       return;
     }
+    DataDiagnostics.failed(diagnostic, error.message);
     status.textContent = error.message || "حدث خطأ أثناء تحميل الطقس.";
     document.getElementById("weather-description").textContent = "البيانات غير متاحة حالياً";
   }
