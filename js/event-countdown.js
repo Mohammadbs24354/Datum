@@ -177,6 +177,7 @@ class EventCountdown {
     catch{this.status.textContent="لم يتمكن المتصفح من الوصول إلى الحافظة. يمكنك نسخ المواعيد يدوياً من القائمة.";}
   }
   init() {
+    if (!this.form || !this.list || !this.status) return;
     this.populateZones();
     this.form.addEventListener("submit",event=>this.add(event));
     this.list.addEventListener("click",event=>{const button=event.target.closest("[data-event-remove]");if(button)this.remove(button.dataset.eventRemove);});
