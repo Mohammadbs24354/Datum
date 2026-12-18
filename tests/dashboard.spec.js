@@ -969,11 +969,16 @@ test("retries a transient weather network failure before falling back to cached 
   await expect(page.locator("#data-diagnostics-list")).toContainText("اتصال ناجح");
 });
 
-test("uses a bounded timeout and limited retry policy for network requests", async ({ page }) => {
+test("aborts a stalled provider request after its configured timeout", async ({ page }) => {
   await page.goto("/");
-  const policy = await page.evaluate(() => ({
-    available: typeof fetchWithRetry === "function",
-    defaults: fetchWithRetry.length
-  }));
-  expect(policy.available).toBeTruthy();
+  await page.route("https://timeout.example.test/**", () => {});
+  const message = await page.evaluate(async () => {
+    try {
+      await fetchWithRetry("https://timeout.example.test/stalled", {}, { timeoutMs: 1000, retries: 0 });
+      return "unexpected success";
+    } catch (error) {
+      return error.message;
+    }
+  });
+  expect(message).toContain("انتهت مهلة الاتصال");
 });
