@@ -295,6 +295,26 @@ test("shows a fallback when the weather provider is unavailable", async ({ page 
   await expect(page.locator("#weather-status")).toContainText("تعذر الاتصال بخدمة الطقس");
 });
 
+test("rejects incomplete weather payloads without breaking the dashboard", async ({ page }) => {
+  await page.route("https://api.open-meteo.com/v1/forecast**", route =>
+    route.fulfill({ json: { current: { temperature_2m: 17 }, daily: {} } })
+  );
+  await page.goto("/");
+  await expect(page.locator("#weather-description")).toHaveText("البيانات غير متاحة حالياً");
+  await expect(page.locator("#weather-status")).toContainText("غير مكتملة أو غير صالحة");
+});
+
+test("rejects geocoding results with out-of-range coordinates", async ({ page }) => {
+  await page.route("https://geocoding-api.open-meteo.com/v1/search**", route =>
+    route.fulfill({ json: { results: [{ name: "Invalid place", latitude: 120, longitude: 10 }] } })
+  );
+  await page.goto("/");
+  await page.locator("#weather-search-input").fill("Invalid place");
+  await page.locator("#weather-search-button").click();
+  await expect(page.locator("#weather-status")).toContainText("إحداثيات غير صالحة");
+  await expect(page.locator("#weather-city")).not.toContainText("Invalid place");
+});
+
 test("shows a fallback when the news provider is unavailable", async ({ page }) => {
   await page.route("https://api.gdeltproject.org/api/v2/doc/doc**", route =>
     route.fulfill({ status: 503, body: "Unavailable" })
