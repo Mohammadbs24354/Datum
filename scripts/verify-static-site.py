@@ -21,7 +21,7 @@ missing = [item for item in REQUIRED if not (ROOT / item).is_file()]
 worker = ROOT / "sw.js"
 if worker.is_file():
     source = worker.read_text(encoding="utf-8")
-    match = re.search(r"const APP_SHELL\\s*=\\s*\\[(.*?)\\];", source, re.S)
+    match = re.search(r"const APP_SHELL\s*=\s*\[(.*?)\];", source, re.S)
     if not match:
         missing.append("sw.js -> APP_SHELL array not found")
     else:

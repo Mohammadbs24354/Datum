@@ -491,7 +491,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
   expect(workerSource).toMatch(/const CACHE_NAME = "datum-shell-v\d+";/);
-  const shellMatch = workerSource.match(/const APP_SHELL = \\[([\\s\\S]*?)\\];/);
+  const shellMatch = workerSource.match(/const APP_SHELL = \[([\s\S]*?)\];/);
   expect(shellMatch).not.toBeNull();
   const shellAssets = [...shellMatch[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
   expect(new Set(shellAssets).size).toBe(shellAssets.length);
