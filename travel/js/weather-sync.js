@@ -4,6 +4,19 @@ const TRIP_WEATHER_CACHE_HOURS = 6;
 let tripWeatherSyncTimer = null;
 const tripWeatherGeocodeCache = new Map();
 
+function tripWeatherDescriptionEnglish(code){
+  const labels = {
+    0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
+    45:"Fog",48:"Depositing rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",
+    56:"Freezing drizzle",57:"Dense freezing drizzle",61:"Slight rain",63:"Rain",
+    65:"Heavy rain",66:"Freezing rain",67:"Heavy freezing rain",71:"Slight snow",73:"Snow",
+    75:"Heavy snow",77:"Snow grains",80:"Light rain showers",81:"Rain showers",82:"Violent rain showers",
+    85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",
+    99:"Severe thunderstorm with hail"
+  };
+  return labels[code] || "Variable conditions";
+}
+
 function tripWeatherDescription(code){
   const labels = {
     0:"سماء صافية",1:"غائم جزئياً",2:"غائم جزئياً",3:"غائم",
@@ -41,7 +54,7 @@ async function tripWeatherForecast(coords){
   url.search = new URLSearchParams({
     latitude:coords.latitude, longitude:coords.longitude,
     current:"temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
-    daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
+    daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max",
     timezone:"auto", forecast_days:String(TRIP_WEATHER_FORECAST_DAYS)
   }).toString();
   const response = await fetchWithRetry(url);
@@ -126,6 +139,16 @@ async function syncTripWeather(trip){
             target.record.weatherNote = note;
             target.record.weatherSyncKey = target.date + "|" + target.place.toLowerCase();
             target.record.weatherCoords = {latitude:coords.latitude,longitude:coords.longitude};
+            const index = forecast.daily.time.indexOf(target.date);
+            target.record.weatherForecast = {
+              date:target.date,
+              place:target.displayPlace,
+              condition:tripWeatherDescriptionEnglish(forecast.daily.weather_code[index]),
+              min:Math.round(forecast.daily.temperature_2m_min[index]),
+              max:Math.round(forecast.daily.temperature_2m_max[index]),
+              rain:forecast.daily.precipitation_probability_max[index],
+              wind:forecast.daily.wind_speed_10m_max?.[index] ?? null
+            };
             if("visitDate" in target.record){target.record.lat=coords.latitude;target.record.lng=coords.longitude;}
             changed = true;
           }else{

@@ -215,6 +215,38 @@ function buildTripPdf(trip){
     });
   }
 
+  /* ---------- AUTOMATIC WEATHER OUTLOOK ---------- */
+  const weatherRows = [
+    ...(trip.itinerary || []).flatMap(day => (day.activities || [])
+      .filter(activity => activity.weatherForecast)
+      .map(activity => ({...activity.weatherForecast, date:activity.weatherForecast.date || day.date, place:activity.destination || activity.weatherForecast.place}))),
+    ...(trip.destinations || []).filter(destination => destination.weatherForecast)
+      .map(destination => destination.weatherForecast)
+  ].filter(item => item.date && item.condition)
+   .sort((a,b) => a.date.localeCompare(b.date) || String(a.place).localeCompare(String(b.place)));
+
+  if(weatherRows.length){
+    y = startSection('Weather Outlook');
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...PDF_GRAY);
+    doc.text('Daily forecast notes for planned activities and destinations.', MARGIN, y);
+    y += 7;
+    doc.autoTable({
+      startY:y, margin:{left:MARGIN,right:MARGIN},
+      head:[['Date','Place','Conditions','Temp.','Rain','Wind']],
+      body:weatherRows.map(item=>[
+        formatDate(item.date),
+        item.place || '—',
+        item.condition,
+        Number.isFinite(item.min) && Number.isFinite(item.max) ? `${item.min}–${item.max}°C` : '—',
+        Number.isFinite(item.rain) ? `${item.rain}%` : '—',
+        Number.isFinite(item.wind) ? `${Math.round(item.wind)} km/h` : '—'
+      ]),
+      ...PDF_TABLE_DEFAULTS,
+      columnStyles:{0:{cellWidth:25},1:{cellWidth:43},2:{cellWidth:39},3:{cellWidth:24},4:{cellWidth:19},5:{cellWidth:22}}
+    });
+    y = doc.lastAutoTable.finalY + 10;
+  }
+
   /* ---------- HOTELS (booking-confirmation style cards) ---------- */
   if(trip.hotels.length){
     y = startSection('Hotels');
@@ -455,7 +487,7 @@ Sections.export = function(container, trip){
         <h3 style="margin:14px 0 6px">${escapeHtml(trip.name)}</h3>
         <p class="text-faint" style="max-width:420px;margin:0 auto 22px">
           Includes a cover page, table of contents, trip summary, daily itinerary, hotels, budget,
-          destinations, transportation, packing checklist and notes — with headers, footers and page numbers.
+          destinations, daily weather outlook, transportation, packing checklist and notes — with headers, footers and page numbers.
         </p>
         <button class="btn btn-primary" id="genPdfBtn" style="padding:14px 28px;font-size:15px">⬇ Download PDF</button>
       </div>

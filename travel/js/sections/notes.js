@@ -8,7 +8,7 @@ Sections.notes = function(container, trip){
       </div>
       <div class="card" id="automaticWeatherNotes" style="margin-bottom:16px">
         <h3 style="font-size:15px;margin-bottom:8px">🌦️ Automatic weather notes</h3>
-        <p class="text-faint" style="font-size:13px;margin-bottom:10px">Forecast notes are generated from each itinerary date and place. They update automatically when you change the plan.</p>
+        <p class="text-faint" style="font-size:13px;margin-bottom:10px">Forecast notes are generated from each itinerary date and place. They update automatically when you change the plan and are included in PDF exports.</p>
         <div id="weatherNotesList"></div>
       </div>
       <div class="card">
