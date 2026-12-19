@@ -1074,7 +1074,7 @@ test("opens the integrated Travel Planner and persists a newly created trip", as
   await expect(page.locator("#content")).toContainText("Budget Planner");
   await page.reload();
   await expect(page.locator("#topbarTrip")).toContainText("Berlin to Rome");
-  await expect(page.locator(".datum-return-link")).toHaveAttribute("href", "./index.html");
+  await expect(page.locator(".datum-return-link")).toHaveAttribute("href", "./workspace.html#trip-planner-app");
 });
 
 
