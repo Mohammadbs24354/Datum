@@ -1,5 +1,5 @@
-const CACHE_NAME = "datum-shell-v19";
-const APP_SHELL = [
+const CACHE_NAME = "datum-shell-v20";
+const APP_SHELL = [...new Set([
   "./",
   "./index.html",
   "./weather.html",
@@ -52,7 +52,7 @@ const APP_SHELL = [
   "./js/backup-manager.js",
   "./manifest.webmanifest",
   "./assets/datum-icon.svg"
-];
+])];
 
 self.addEventListener("install", event => {
   event.waitUntil(

@@ -491,6 +491,10 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
   expect(workerSource).toMatch(/const CACHE_NAME = "datum-shell-v\d+";/);
+  const shellMatch = workerSource.match(/const APP_SHELL = \\[([\\s\\S]*?)\\];/);
+  expect(shellMatch).not.toBeNull();
+  const shellAssets = [...shellMatch[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  expect(new Set(shellAssets).size).toBe(shellAssets.length);
   expect(workerSource).toContain("cache.put(request, copy)");
   expect(workerSource).toContain("caches.match(request)");
 
@@ -1166,4 +1170,26 @@ test("shows and persists an automatic weather error when place lookup fails", as
     return data.trips[0].itinerary[0].activities[0].weatherNote;
   });
   expect(savedNote).toContain("تعذر جلب الطقس");
+});
+
+
+test("installs the service worker and precaches its complete offline shell", async ({ page, request }) => {
+  const workerResponse = await request.get("/sw.js");
+  const workerSource = await workerResponse.text();
+  const cacheName = workerSource.match(/const CACHE_NAME = "([^"]+)";/)?.[1];
+  expect(cacheName).toBeTruthy();
+
+  await page.goto("/");
+  const result = await page.evaluate(async name => {
+    await navigator.serviceWorker.register("./sw.js");
+    const registration = await navigator.serviceWorker.ready;
+    const cache = await caches.open(name);
+    return {
+      active: Boolean(registration.active),
+      cachedAssets: (await cache.keys()).length
+    };
+  }, cacheName);
+
+  expect(result.active).toBeTruthy();
+  expect(result.cachedAssets).toBeGreaterThan(40);
 });
