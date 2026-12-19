@@ -1219,3 +1219,49 @@ test("keeps saved destination details available when the map library is offline"
   await expect(page.locator("#mapDest")).toContainText("Colosseum");
   await expect(page.locator("#locateBtn")).toBeDisabled();
 });
+
+
+test("embeds the complete travel planner inside the Datum workspace", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem("travelPlanner.v1");
+    localStorage.removeItem("travelPlanner.theme");
+  });
+  await page.goto("/workspace.html#trip-planner-app");
+  const frame = page.frameLocator("#travel-planner-frame");
+  await expect(page.locator("#travel-planner-frame")).toBeVisible();
+  await expect(frame.locator("#newTripBtn")).toBeVisible();
+  await expect(frame.locator("#sidebar")).toBeHidden();
+
+  await frame.locator("#newTripBtn").click();
+  await frame.locator("#m-name").fill("Datum embedded trip");
+  await frame.locator("#m-country").fill("Italy");
+  await frame.locator("#m-save").click();
+  await expect(frame.locator("#topbarTrip")).toContainText("Datum embedded trip");
+
+  const sections = [
+    ["budget", "#b-total"],
+    ["itinerary", "#addDayBtn"],
+    ["weather", "#tripWeatherLoad"],
+    ["destinations", "#destList"],
+    ["hotels", "#hotelList"],
+    ["transportation", "#transList"],
+    ["packing", "#addCatBtn"],
+    ["documents", '[data-key="passportNumber"]'],
+    ["map", "#mapView"],
+    ["notes", "#richNotes"],
+    ["export", "#genPdfBtn"]
+  ];
+  for (const [section, selector] of sections) {
+    await frame.locator('[data-section="' + section + '"]').click();
+    await expect(frame.locator(selector)).toBeVisible();
+  }
+});
+
+test("Datum navigation opens the embedded travel planner, not the standalone page", async ({ page }) => {
+  await page.goto("/");
+  const travelLink = page.locator('.main-nav a').filter({ hasText: "تخطيط الرحلات" });
+  await expect(travelLink).toHaveAttribute("href", "workspace.html#trip-planner-app");
+  await travelLink.click();
+  await expect(page).toHaveURL(/workspace\.html#trip-planner-app$/);
+  await expect(page.locator("#travel-planner-frame")).toBeVisible();
+});
