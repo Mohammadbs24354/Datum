@@ -75,7 +75,7 @@ html.travel-embedded .help-fab{bottom:18px;right:18px}
   <main class="main">
     <header class="topbar">
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
-      <div class="topbar-title" id="topbarTitle">Overview</div><a class="datum-return-link" href="./index.html">↩ العودة إلى Datum</a>
+      <div class="topbar-title" id="topbarTitle">Overview</div><a class="datum-return-link" href="./workspace.html#trip-planner-app">↩ العودة إلى Datum</a>
       <div class="topbar-trip" id="topbarTrip"></div>
     </header>
 
@@ -135,6 +135,6 @@ html.travel-embedded .help-fab{bottom:18px;right:18px}
 <script src="travel/js/sections/notes.js?v=1"></script>
 <script src="travel/js/sections/pdfExport.js?v=1"></script>
 <script src="travel/js/help.js?v=1"></script>
-<script>if(new URLSearchParams(location.search).get("embed")==="1"){const notify=()=>parent.postMessage({type:"datum:travel-frame-height",height:Math.ceil(document.documentElement.scrollHeight)},location.origin);new ResizeObserver(notify).observe(document.documentElement);window.addEventListener("load",notify);notify();}</script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){const notify=()=>parent.postMessage({type:"datum:travel-frame-height",height:Math.ceil(document.documentElement.scrollHeight)},location.origin);if("ResizeObserver" in window)new ResizeObserver(notify).observe(document.documentElement);else window.addEventListener("resize",notify);window.addEventListener("load",notify);notify();}</script>
 </body>
 </html>
