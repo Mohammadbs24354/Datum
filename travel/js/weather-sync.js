@@ -116,9 +116,10 @@ async function syncTripWeather(trip){
     for(const target of targets){
       const offset = tripWeatherDateOffset(target.date);
       const syncKey = target.date + "|" + target.place.toLowerCase();
-      if(target.record.weatherSyncKey === syncKey && target.record.weatherNote &&
+      if(target.record.weatherSyncKey === syncKey && target.record.weatherNote && target.record.weatherForecast &&
        !target.record.weatherNote.includes("لم تصدر") && !target.record.weatherNote.includes("لم تصبح")) continue;
       if(offset < 0 || offset >= TRIP_WEATHER_FORECAST_DAYS){
+        delete target.record.weatherForecast;
         target.record.weatherNote = offset >= TRIP_WEATHER_FORECAST_DAYS
           ? "⏳ لم تصدر توقعات الطقس لهذا التاريخ بعد. سيعيد Datum فحصها تلقائياً عند فتح الرحلة أو تعديلها بعد دخول التاريخ ضمن نافذة التوقعات (16 يوماً)."
           : "ℹ️ تاريخ النشاط مضى؛ لا تتوفر توقعات مستقبلية لهذا اليوم.";
@@ -160,6 +161,7 @@ async function syncTripWeather(trip){
         }
       }catch(error){
         for(const target of items){
+          delete target.record.weatherForecast;
           target.record.weatherNote = "⚠️ تعذر جلب الطقس حالياً لهذا المكان. سيُعاد المحاولة عند تعديل التاريخ أو الموقع.";
           target.record.weatherSyncKey = "";
         }
