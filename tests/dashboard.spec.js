@@ -1132,3 +1132,38 @@ test("automatically adds a dated weather note to an itinerary activity by place"
   expect(stored).toContain('"min":10');
   expect(stored).toContain('"max":19');
 });
+
+
+test("keeps the travel planner usable when saved JSON is structurally invalid", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("travelPlanner.v1", "null"));
+  await page.goto("/travel.html");
+  await expect(page.locator("#topbarTrip")).toBeVisible();
+  await expect(page.locator("#content")).toContainText("No trips yet");
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Recovered trip");
+  await page.locator("#m-save").click();
+  await expect(page.locator("#topbarTrip")).toContainText("Recovered trip");
+});
+
+test("shows and persists an automatic weather error when place lookup fails", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-11-16T10:00:00") });
+  await page.route("https://api.open-meteo.com/v1/search**", route => route.fulfill({ status: 503, body: "Unavailable" }));
+  await page.goto("/travel.html");
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Offline weather trip");
+  await page.locator("#m-country").fill("Italy");
+  await page.locator("#m-save").click();
+  await page.locator('[data-section="itinerary"]').click();
+  await page.locator("#addDayBtn").click();
+  await page.locator("[data-day-date]").fill("2026-11-16");
+  await page.locator("[data-add-act]").click();
+  await page.locator('[data-key="destination"]').fill("Colosseum");
+  await expect(page.locator("[data-weather-note-for]")).toContainText("تعذر جلب الطقس", { timeout: 10000 });
+  await page.locator('[data-section="notes"]').click();
+  await expect(page.locator("#weatherNotesList")).toContainText("تعذر جلب الطقس");
+  const savedNote = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("travelPlanner.v1"));
+    return data.trips[0].itinerary[0].activities[0].weatherNote;
+  });
+  expect(savedNote).toContain("تعذر جلب الطقس");
+});

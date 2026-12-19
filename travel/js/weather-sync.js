@@ -165,6 +165,7 @@ async function syncTripWeather(trip){
           target.record.weatherNote = "⚠️ تعذر جلب الطقس حالياً لهذا المكان. سيُعاد المحاولة عند تعديل التاريخ أو الموقع.";
           target.record.weatherSyncKey = "";
         }
+        changed = true;
         console.warn("Automatic trip weather failed:",query,error);
       }
     }

@@ -7,30 +7,54 @@ const Store = {
   data: { trips: [], activeTripId: null },
 
   load(){
+    const emptyState = { trips: [], activeTripId: null };
+    this.loadError = false;
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        this.data = JSON.parse(raw);
-        this.data.trips = this.data.trips || [];
+      if(!raw){
+        this.data = emptyState;
+        return;
       }
+      const parsed = JSON.parse(raw);
+      if(!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.trips)){
+        throw new Error('Stored trip data has an invalid structure.');
+      }
+      const validTrips = parsed.trips.every(trip =>
+        trip && typeof trip === 'object' && !Array.isArray(trip) &&
+        typeof trip.id === 'string' && trip.id.trim().length > 0
+      );
+      if(!validTrips) throw new Error('Stored trip records are invalid.');
+      const activeTripId = parsed.trips.some(trip => trip.id === parsed.activeTripId)
+        ? parsed.activeTripId
+        : (parsed.trips[0]?.id || null);
+      this.data = { ...parsed, trips: parsed.trips, activeTripId };
     }catch(e){
       console.error('Failed to load storage', e);
+      this.data = emptyState;
+      this.loadError = true;
     }
   },
 
   save(){
     const indicator = document.getElementById('saveIndicator');
     if(indicator){ indicator.classList.add('saving'); indicator.textContent = 'Saving…'; }
+    let saved = false;
     try{
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      saved = true;
+      this.loadError = false;
     }catch(e){
       console.error('Failed to save', e);
       showToast('⚠️ Could not save — storage may be full');
     }
     clearTimeout(this._saveTimer);
     this._saveTimer = setTimeout(() => {
-      if(indicator){ indicator.classList.remove('saving'); indicator.textContent = 'All changes saved'; }
+      if(indicator){
+        indicator.classList.remove('saving');
+        indicator.textContent = saved ? 'All changes saved' : 'Save failed';
+      }
     }, 350);
+    return saved;
   },
 
   get trips(){ return this.data.trips; },
