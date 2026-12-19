@@ -5,6 +5,7 @@ const Sections = {}; // populated by js/sections/*.js -> Sections.key = function
 const SECTION_TITLES = {
   overview: 'Overview',
   budget: 'Budget Planner',
+  weather: 'Destination Weather',
   itinerary: 'Daily Itinerary',
   destinations: 'Destinations',
   hotels: 'Hotels',
@@ -112,6 +113,9 @@ const App = {
     content.innerHTML = '';
     if(renderFn){
       renderFn(content, trip);
+    }else{
+      content.innerHTML = '<div class="section"><div class="card"><h2>Section unavailable</h2><p>This section could not be loaded. Please refresh the app.</p></div></div>';
+      console.error('Missing travel planner section renderer:', this.currentSection);
     }
   },
 

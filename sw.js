@@ -1,4 +1,4 @@
-const CACHE_NAME = "datum-shell-v21";
+const CACHE_NAME = "datum-shell-v22";
 const APP_SHELL = [...new Set([
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [...new Set([
   "./calendar.html",
   "./workspace.html",
   "./travel.html",
+  "./travel.html?embed=1",
   "./travel/js/app.js",
   "./travel/js/dynamicList.js",
   "./travel/js/help.js",
@@ -47,6 +48,7 @@ const APP_SHELL = [...new Set([
   "./js/world-briefing.js",
   "./js/travel-planner.js",
   "./js/backup-manager.js",
+  "./js/travel-embed.js",
   "./manifest.webmanifest",
   "./assets/datum-icon.svg"
 ])];
