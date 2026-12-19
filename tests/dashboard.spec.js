@@ -1179,17 +1179,43 @@ test("installs the service worker and precaches its complete offline shell", asy
   const cacheName = workerSource.match(/const CACHE_NAME = "([^"]+)";/)?.[1];
   expect(cacheName).toBeTruthy();
 
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const result = await page.evaluate(async name => {
+    await caches.open("other-app-cache");
+    await caches.open("datum-shell-v20");
     await navigator.serviceWorker.register("./sw.js");
     const registration = await navigator.serviceWorker.ready;
     const cache = await caches.open(name);
     return {
       active: Boolean(registration.active),
-      cachedAssets: (await cache.keys()).length
+      cachedAssets: (await cache.keys()).length,
+      cacheNames: await caches.keys()
     };
   }, cacheName);
 
   expect(result.active).toBeTruthy();
   expect(result.cachedAssets).toBeGreaterThan(40);
+  expect(result.cacheNames).toContain("other-app-cache");
+  expect(result.cacheNames).not.toContain("datum-shell-v20");
+});
+
+
+test("keeps saved destination details available when the map library is offline", async ({ page }) => {
+  await page.route("https://unpkg.com/**", route => route.abort());
+  await page.route("https://fonts.googleapis.com/**", route => route.abort());
+  await page.goto("/travel.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#newTripBtn").click();
+  await page.locator("#m-name").fill("Offline map trip");
+  await page.locator("#m-country").fill("Italy");
+  await page.locator("#m-save").click();
+  await page.locator('[data-section="destinations"]').click();
+  await page.locator("#destList").getByRole("button", {name:/Add Destination/i}).click();
+  await page.locator('#destList input[placeholder="Eiffel Tower"]').fill("Colosseum");
+  await page.locator('#destList input[placeholder="Paris"]').fill("Rome");
+  await page.locator('#destList input[placeholder="France"]').fill("Italy");
+  await page.waitForTimeout(350);
+  await page.locator('[data-section="map"]').click();
+  await expect(page.locator("#mapView")).toContainText("map library is unavailable");
+  await expect(page.locator("#mapDest")).toContainText("Colosseum");
+  await expect(page.locator("#locateBtn")).toBeDisabled();
 });

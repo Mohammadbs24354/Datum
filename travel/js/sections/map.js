@@ -52,12 +52,6 @@ Sections.map = function(container, trip){
   `;
 
   if(_leafletMap){ _leafletMap.remove(); _leafletMap = null; }
-  _leafletMap = L.map('mapView').setView([20, 0], 2);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
-  }).addTo(_leafletMap);
-
   const markers = [];
 
   function addMarker(item, kind){
@@ -101,6 +95,21 @@ Sections.map = function(container, trip){
     `).join('') : `<p class="text-faint">No hotels added yet.</p>`;
   }
 
+  renderLists();
+  if(typeof L === 'undefined'){
+    document.getElementById('mapView').innerHTML = '<div class="map-unavailable" role="status">The map library is unavailable while offline. Your saved destinations and directions are still listed below.</div>';
+    const locateButton = document.getElementById('locateBtn');
+    locateButton.disabled = true;
+    locateButton.title = 'Connect to the internet to load the map.';
+    return;
+  }
+
+  _leafletMap = L.map('mapView').setView([20, 0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(_leafletMap);
+
   async function loadAll(auto){
     markers.forEach(m => _leafletMap.removeLayer(m));
     markers.length = 0;
@@ -136,6 +145,5 @@ Sections.map = function(container, trip){
     showToast('Map updated');
   });
 
-  renderLists();
   loadAll(false);
 };
