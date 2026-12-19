@@ -490,7 +490,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toMatch(/const CACHE_NAME = "datum-shell-v\\d+";/);
+  expect(workerSource).toMatch(/const CACHE_NAME = "datum-shell-v\d+";/);
   expect(workerSource).toContain("cache.put(request, copy)");
   expect(workerSource).toContain("caches.match(request)");
 
