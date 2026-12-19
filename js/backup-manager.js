@@ -62,7 +62,7 @@ class BackupManager {
     if (keys.some(key => typeof payload.entries[key] !== "string")) throw new Error("بنية البيانات داخل الملف غير صالحة.");
 
     const layoutSections = new Set([
-      "world-clock", "meeting-planner", "event-countdown", "travel-planner", "weather", "map-section",
+      "world-clock", "meeting-planner", "event-countdown", "travel-planner", "trip-planner-app", "weather", "map-section",
       "currency", "world-news", "world-briefing", "calendar", "date-tools",
       "productivity", "backup-center"
     ]);
