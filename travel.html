@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("travel-embedded");</script>
+<title>Travel Planner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9C%88%EF%B8%8F</text></svg>">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="travel/css/styles.css?v=1">
+<style>
+html.travel-embedded{--primary:#6658df;--primary-dark:#5144c5;--primary-soft:#eeecff;--accent:#6658df;--accent-soft:#eeecff;--font:"IBM Plex Sans Arabic",system-ui,sans-serif}
+html.travel-embedded body{margin:0;background:transparent;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+html.travel-embedded #app{min-height:0}
+html.travel-embedded #sidebar,html.travel-embedded #sidebarOverlay{display:none!important}
+html.travel-embedded .main{margin-left:0!important;width:100%;min-height:0}
+html.travel-embedded .menu-btn,html.travel-embedded .datum-return-link{display:none!important}
+html.travel-embedded .topbar{position:sticky;top:0;z-index:20;padding:14px 18px}
+html.travel-embedded .content{padding:18px 18px 28px}
+html.travel-embedded .help-fab{bottom:18px;right:18px}
+@media(max-width:600px){html.travel-embedded .content{padding:12px 8px 22px}html.travel-embedded .topbar{padding:12px 10px}}
+</style>
+<style>.datum-return-link{margin-left:18px;padding:9px 13px;border:1px solid var(--card-border);border-radius:10px;text-decoration:none;color:var(--text);font-size:13px;font-weight:700;white-space:nowrap}.datum-return-link:hover{background:var(--bg-soft)}@media(max-width:600px){.datum-return-link{margin-left:auto;padding:8px;font-size:11px}.topbar-trip{display:none}}</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="brand">
+      <span class="brand-icon">✈️</span>
+      <span class="brand-name">Travel Planner</span>
+    </div>
+
+    <div class="trip-switcher">
+      <label class="field-label">Current Trip</label>
+      <select id="tripSelect" class="select"></select>
+      <button class="btn btn-secondary btn-block" id="newTripBtn">+ New Trip</button>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-item active" data-section="overview"><span>🏠</span>Overview</button>
+      <button class="nav-item" data-section="budget"><span>💰</span>Budget</button>
+      <button class="nav-item" data-section="itinerary"><span>🗓️</span>Itinerary</button>
+      <button class="nav-item" data-section="weather"><span>🌦️</span>Destination Weather</button>
+      <button class="nav-item" data-section="destinations"><span>📍</span>Destinations</button>
+      <button class="nav-item" data-section="hotels"><span>🏨</span>Hotels</button>
+      <button class="nav-item" data-section="transportation"><span>🚕</span>Transportation</button>
+      <button class="nav-item" data-section="packing"><span>🎒</span>Packing List</button>
+      <button class="nav-item" data-section="documents"><span>🛂</span>Documents</button>
+      <button class="nav-item" data-section="map"><span>🗺️</span>Map</button>
+      <button class="nav-item" data-section="notes"><span>📝</span>Notes</button>
+      <button class="nav-item" data-section="export"><span>📄</span>Export PDF</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="theme-toggle" id="themeToggle">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Dark Mode</span>
+      </button>
+      <div class="save-indicator" id="saveIndicator">All changes saved</div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="topbar-title" id="topbarTitle">Overview</div><a class="datum-return-link" href="./workspace.html#trip-planner-app">↩ العودة إلى Datum</a>
+      <div class="topbar-trip" id="topbarTrip"></div>
+    </header>
+
+    <div class="content" id="content">
+      <!-- sections injected here -->
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== HELP BUBBLE ===================== -->
+<button class="help-fab" id="helpFabBtn" aria-label="Help" aria-haspopup="dialog" aria-expanded="false" title="How to use this app">!</button>
+<div class="help-bubble" id="helpBubble" role="dialog" aria-label="How to use Travel Planner" aria-hidden="true">
+  <div class="help-bubble-arrow"></div>
+  <div class="help-bubble-head">
+    <span>💡 How to use Travel Planner</span>
+    <button class="icon-btn" id="helpBubbleClose" aria-label="Close help">✕</button>
+  </div>
+  <div class="help-bubble-body" id="helpBubbleBody"></div>
+</div>
+
+<!-- ===================== TEMPLATES ===================== -->
+<template id="tpl-empty-trips">
+  <div class="empty-state">
+    <div class="empty-icon">🌍</div>
+    <h2>No trips yet</h2>
+    <p>Create your first trip to start planning your adventure.</p>
+    <button class="btn btn-primary" id="emptyNewTripBtn">+ Create a Trip</button>
+  </div>
+</template>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script src="js/network.js"></script>
+<script src="js/data-freshness.js"></script>
+<script src="js/weather.js"></script>
+<script src="travel/js/utils.js?v=1"></script>
+<script src="travel/js/storage.js?v=1"></script>
+<script src="travel/js/dynamicList.js?v=1"></script>
+<script src="travel/js/app.js?v=1"></script>
+<script src="travel/js/sections/overview.js?v=1"></script>
+<script src="travel/js/sections/budget.js?v=1"></script>
+<script src="travel/js/sections/itinerary.js?v=1"></script>
+<script src="travel/js/sections/weather.js?v=1"></script>
+<script src="travel/js/weather-sync.js?v=1"></script>
+<script src="travel/js/sections/destinations.js?v=1"></script>
+<script src="travel/js/sections/hotels.js?v=1"></script>
+<script src="travel/js/sections/transportation.js?v=1"></script>
+<script src="travel/js/sections/packing.js?v=1"></script>
+<script src="travel/js/sections/documents.js?v=1"></script>
+<script src="travel/js/sections/map.js?v=1"></script>
+<script src="travel/js/sections/notes.js?v=1"></script>
+<script src="travel/js/sections/pdfExport.js?v=1"></script>
+<script src="travel/js/help.js?v=1"></script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1"){const notify=()=>parent.postMessage({type:"datum:travel-frame-height",height:Math.ceil(document.documentElement.scrollHeight)},location.origin);if("ResizeObserver" in window)new ResizeObserver(notify).observe(document.documentElement);else window.addEventListener("resize",notify);window.addEventListener("load",notify);notify();}</script>
+</body>
+</html>

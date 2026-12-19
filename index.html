@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Datum — لوحة معلومات عالمية للوقت والطقس والخرائط والتاريخ والإنتاجية.">
+  <title>Datum — نظرة عامة</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Datum">
+  <link rel="icon" href="assets/datum-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="main.css">
+</head>
+<body><div class="app-shell"><aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">D</span><span><strong>Datum</strong><small>WORLD DASHBOARD</small></span></a><div class="side-label">مساحة العمل</div><nav class="main-nav" aria-label="التنقل الرئيسي"><a class="nav-link active" href="index.html" data-page="home" data-page-sections="overview world-clock" aria-current="page"><span>⌂</span>الرئيسية</a>
+<a class="nav-link" href="weather.html" data-page="weather" data-page-sections="data-diagnostics weather map-section" aria-current="false"><span>☼</span>الطقس والخرائط</a>
+<a class="nav-link" href="world.html" data-page="world" data-page-sections="currency world-news world-briefing" aria-current="false"><span>◎</span>العالم</a>
+<a class="nav-link" href="calendar.html" data-page="calendar" data-page-sections="calendar date-tools" aria-current="false"><span>▣</span>التقويم</a>
+<a class="nav-link" href="workspace.html" data-page="workspace" data-page-sections="meeting-planner event-countdown travel-planner productivity backup-center" aria-current="false"><span>✓</span>مساحة العمل</a>
+<a class="nav-link" href="workspace.html#trip-planner-app" data-page="workspace" data-page-sections="trip-planner-app" aria-current="false"><span>✈</span>تخطيط الرحلات</a></nav><div class="sidebar-bottom"><div class="live-indicator"><i></i> الخدمات متصلة</div><p>بيانات الطقس من Open-Meteo<br>والخرائط من OpenStreetMap.</p><span class="version">DATUM · الإصدار 5.1</span></div></aside><dialog class="customizer-dialog" id="customizer-dialog" aria-labelledby="customizer-title">
+      <form method="dialog" class="customizer-form">
+        <div class="customizer-header"><div><p class="eyebrow">مساحة عملك</p><h2 id="customizer-title">تخصيص لوحة Datum</h2><p>اختر الأقسام التي تريد ظهورها في لوحتك. سيتم حفظ اختيارك على هذا الجهاز.</p></div><button class="dialog-close" value="cancel" aria-label="إغلاق">×</button></div>
+        <div class="customizer-options">
+          <label><input type="checkbox" data-section-toggle="world-clock" checked> الساعة العالمية</label>
+          <label><input type="checkbox" data-section-toggle="meeting-planner" checked> مخطط الاجتماعات</label>
+          <label><input type="checkbox" data-section-toggle="event-countdown" checked> العد التنازلي العالمي</label>
+          <label><input type="checkbox" data-section-toggle="travel-planner" checked> مخطط السفر</label>
+          <label><input type="checkbox" data-section-toggle="trip-planner-app" checked> مخطط الرحلات المتكامل</label>
+          <label><input type="checkbox" data-section-toggle="weather" checked> الطقس والتوقعات</label>
+          <label><input type="checkbox" data-section-toggle="map-section" checked> الخريطة والأماكن المفضلة</label>
+          <label><input type="checkbox" data-section-toggle="currency" checked> محول العملات</label>
+          <label><input type="checkbox" data-section-toggle="world-news" checked> أخبار العالم</label>
+          <label><input type="checkbox" data-section-toggle="world-briefing" checked> موجز العالم</label>
+          <label><input type="checkbox" data-section-toggle="calendar" checked> التقويم والعطلات</label>
+          <label><input type="checkbox" data-section-toggle="date-tools" checked> أدوات التاريخ</label>
+          <label><input type="checkbox" data-section-toggle="productivity" checked> مركز الإنتاجية</label>
+          <label><input type="checkbox" data-section-toggle="backup-center" checked> مركز النسخ الاحتياطي</label>
+        </div>
+        <div class="customizer-footer"><button type="button" class="reset-layout" id="reset-layout">استعادة الكل</button><button type="submit" class="save-layout" id="save-layout">حفظ التخصيص</button></div>
+        <p id="customizer-status" class="status-message" role="status"></p>
+      </form>
+    </dialog><dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
+      <div class="command-panel">
+        <div class="command-heading"><div><p class="eyebrow">DATUM COMMAND CENTER</p><h2 id="command-title">إلى أين تريد الذهاب؟</h2></div><kbd>ESC</kbd></div>
+        <label class="visually-hidden" for="command-search">ابحث عن قسم أو إجراء</label>
+        <input id="command-search" class="command-search" type="search" placeholder="ابحث عن قسم أو نفّذ أمراً…">
+        <ul id="command-results" class="command-results" aria-label="الأوامر المتاحة"></ul>
+        <div class="command-footer"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> للفتح من أي مكان</span><span>اكتب للبحث · Enter للتنفيذ</span></div>
+      </div>
+    </dialog><main class="main-content"><header class="topbar">
+        <div><span class="eyebrow">لوحة التحكم</span><h1>نظرة عامة</h1></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label">—</span>
+          <span class="sync-status" id="sync-status" role="status" aria-live="polite">البيانات جاهزة</span>
+          <button class="install-button" id="install-app" type="button" hidden>＋ تثبيت التطبيق</button>
+          <button class="utility-button" id="unit-toggle" type="button" aria-label="تغيير وحدة الحرارة" title="تغيير وحدة الحرارة">°C</button>
+          <button class="utility-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false" title="تبديل المظهر">☾</button>
+          <button class="customize-button" id="open-customizer" type="button">⚙ تخصيص اللوحة</button><button class="command-launcher" id="open-command-center" type="button" aria-label="فتح مركز الأوامر" title="مركز الأوامر · Ctrl+K">⌘ <span>الأوامر</span><kbd>Ctrl K</kbd></button><button class="icon-button" id="refresh-button" type="button" title="تحديث جميع البيانات" aria-label="تحديث جميع البيانات">↻</button>
+          <div class="avatar">D</div>
+        </div>
+      </header><div class="page-intro"><p class="eyebrow">DATUM · مركز العالم</p><h2>نظرة عامة</h2><p>الوقت العالمي ومؤشراتك الأساسية.</p></div><section class="welcome-row" id="overview">
+        <div><p class="eyebrow">مرحباً بك في DATUM</p><h2>العالم بين يديك.</h2><p class="muted">تابع الوقت والطقس والعملات وأخبار العالم واستكشف الأماكن من لوحة واحدة.</p></div>
+        <div class="local-time-card"><span>الوقت المحلي · برلين</span><strong id="local-clock">--:--:--</strong><small id="local-date">جارٍ تحميل التاريخ…</small></div>
+      </section>
+
+<section class="stats-grid" aria-label="معلومات سريعة">
+        <article class="stat-card"><div class="stat-icon purple">◷</div><span>المناطق الزمنية</span><strong>6 <small>مدن</small></strong><p>تحديث مباشر كل ثانية</p></article>
+        <article class="stat-card"><div class="stat-icon orange">☼</div><span>حالة الطقس</span><strong id="overview-temp">—</strong><p id="overview-weather">بانتظار بيانات الطقس</p></article>
+        <article class="stat-card"><div class="stat-icon blue">◎</div><span>موقع الخريطة</span><strong id="overview-location">برلين</strong><p>يمكنك البحث عن أي مدينة</p></article>
+        <article class="stat-card"><div class="stat-icon green">▦</div><span>التاريخ اليوم</span><strong id="overview-day">—</strong><p id="overview-month">—</p></article>
+      </section>
+
+<section class="section-block" id="world-clock">
+        <div class="section-heading"><div><p class="eyebrow">الوقت حول العالم</p><h2>الساعة العالمية</h2></div><span class="section-note">توقيت مباشر حسب المنطقة الزمنية</span></div>
+        <div class="clock-grid" id="clock-grid">
+          <article class="clock-card"><span>برلين · ألمانيا</span><strong>--:--:--</strong><small>جارٍ التحميل</small></article>
+        </div>
+      </section><footer class="footer"><span>© <span id="year-now"></span> Datum. صُمم لاستكشاف العالم.</span><span>الطقس: Open-Meteo · العملات: Frankfurter · الأخبار: GDELT · الخرائط: © OpenStreetMap</span></footer></main></div>
+<script src="js/network.js"></script>
+<script src="js/data-freshness.js"></script>
+<script src="js/data-diagnostics.js"></script>
+<script src="js/state.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/preferences.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/finance-news.js"></script>
+<script src="js/dashboard-customizer.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/productivity.js"></script>
+<script src="js/command-center.js"></script>
+<script src="js/meeting-planner.js"></script>
+<script src="js/event-countdown.js"></script>
+<script src="js/world-briefing.js"></script>
+<script src="js/travel-planner.js"></script>
+<script src="js/backup-manager.js"></script>
+<script src="main.js"></script>
+</body></html>
