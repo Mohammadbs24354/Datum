@@ -484,3 +484,6 @@ textarea.input{ resize:vertical; min-height:80px; }
 .weather-note-row:last-child{border-bottom:0}
 .weather-note-row strong{font-size:13px}
 .weather-note-row p{margin:5px 0 0;color:var(--text-muted);font-size:13px;line-height:1.6}
+
+
+.map-weather-summary{margin-top:5px;color:var(--success);font-size:12px;line-height:1.45;overflow-wrap:anywhere}

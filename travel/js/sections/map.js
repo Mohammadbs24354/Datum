@@ -14,6 +14,16 @@ async function geocodeTripLocation(query){
   return null;
 }
 
+function weatherSummaryForMap(item){
+  const weather = item.weatherForecast;
+  if(!weather) return '';
+  const values = [weather.condition];
+  if(Number.isFinite(weather.min) && Number.isFinite(weather.max)) values.push(Math.round(weather.min)+'–'+Math.round(weather.max)+'°C');
+  if(Number.isFinite(weather.rain)) values.push('Rain '+Math.round(weather.rain)+'%');
+  if(Number.isFinite(weather.wind)) values.push('Wind '+Math.round(weather.wind)+' km/h');
+  return values.filter(Boolean).join(' · ');
+}
+
 function locationQueryFor(item, kind){
   if(kind === 'destination') return [item.name, item.city, item.country].filter(Boolean).join(', ');
   if(kind === 'hotel') return [item.name, item.city].filter(Boolean).join(', ');
@@ -73,6 +83,7 @@ Sections.map = function(container, trip){
         <div class="meta">
           <div class="name">${escapeHtml(d.name || 'Untitled')}</div>
           <div class="sub">${escapeHtml([d.city, d.country].filter(Boolean).join(', ')) || 'No location set'}</div>
+          ${d.weatherForecast ? `<div class="map-weather-summary">🌦️ ${escapeHtml(weatherSummaryForMap(d))}</div>` : ''}
         </div>
         <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${directionsLinkFor(locationQueryFor(d,'destination'))}">Directions</a>
       </div>
