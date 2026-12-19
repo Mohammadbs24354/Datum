@@ -461,6 +461,24 @@ test("exposes clear accessible labels for theme and temperature controls", async
 });
 
 test("publishes a valid installable PWA manifest and offline app shell", async ({ page, request }) => {
+  for (const route of ["/", "/index.html", "/weather.html", "/world.html", "/calendar.html", "/workspace.html", "/travel.html"]) {
+    const response = await request.get(route);
+    expect(response.ok(), `Expected published route to load: ${route}`).toBeTruthy();
+  }
+
+  for (const asset of [
+    "/travel/css/styles.css",
+    "/travel/js/app.js",
+    "/travel/js/weather-sync.js",
+    "/travel/js/sections/map.js",
+    "/travel/js/sections/pdfExport.js",
+    "/js/city-watchlist.js",
+    "/js/weather.js"
+  ]) {
+    const response = await request.get(asset);
+    expect(response.ok(), `Expected published asset to load: ${asset}`).toBeTruthy();
+  }
+
   const manifestResponse = await request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
@@ -472,7 +490,7 @@ test("publishes a valid installable PWA manifest and offline app shell", async (
   expect(workerResponse.ok()).toBeTruthy();
   const workerSource = await workerResponse.text();
   expect(workerSource).toContain("caches.open");
-  expect(workerSource).toContain("datum-shell-v18");
+  expect(workerSource).toMatch(/const CACHE_NAME = "datum-shell-v\\d+";/);
   expect(workerSource).toContain("cache.put(request, copy)");
   expect(workerSource).toContain("caches.match(request)");
 
