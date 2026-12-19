@@ -1106,7 +1106,7 @@ test("automatically adds a dated weather note to an itinerary activity by place"
   await expect(page.locator("#weatherNotesList")).toContainText("Colosseum");
   await expect(page.locator("#weatherNotesList")).toContainText("10–19°C");
   const savedTrip = await page.evaluate(() => {
-    const data = JSON.parse(localStorage.getItem("travelPlannerData") || "null");
+    const data = JSON.parse(localStorage.getItem("travelPlanner.v1") || "null");
     return data;
   });
   const stored = JSON.stringify(savedTrip);
